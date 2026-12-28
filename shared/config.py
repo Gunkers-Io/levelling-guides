@@ -10,7 +10,7 @@ START=['Buy <b>white</b> items only. Green and blue gear binds when you equip it
 C={
 'druid':dict(cls='Druid',me='Feral Druid',selfName='Self-found · under 500g',selfNum='GEAR · ONE JOURNEY · UNDER 500 GOLD',lede='Bought from your main, not farmed. The white items work from level 1; the number on an icon is your next upgrade.',
  white={**WHITE,'Weapon':['Large Club','inv_mace_01','White two-hander, no level needed']},
- ench={**STR,'Weapon':[[1,'Fiery Weapon','40 Fire damage procs','Within 2% of Crusader for a cat in our model, and cheaper.']]},
+ ench={**STR,'Weapon':[[1,'Fiery Weapon','40 Fire damage procs','Best or level with Crusader until the late 40s in our model, and cheaper. Fine to keep to 60.'],[50,'Crusader','+100 Strength procs','Only if gold is no object: about 1% faster than Fiery from here.']]},
  speed=[[1,'+8% with boot enchant'],[20,'+30% in Cat Form (Feral Swiftness)'],[30,'+40% Travel Form'],[40,'+60% mount, 100 gold']],
  start=START+['Set aside <b>150 gold</b> for 40: riding with the mount (100) and dual spec (50).']),
 'paladin':dict(cls='Paladin',me='Ret Paladin',selfName='Crafted and quests',selfNum='GEAR · PROFESSIONS · CAMP',lede='Bought from your main, not farmed. Ret wants the slowest, hardest-hitting two-hander; the number on an icon is your next upgrade.',
