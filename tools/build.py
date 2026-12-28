@@ -6,7 +6,7 @@ css,js,h3=R('shared/twink.css'),R('shared/twink.js'),R('shared/hero3d.min.js').r
 D=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 for k,c in config.C.items():
     icons=json.load(open(f'guides/{k}/icons.json'));need={x[3] for l in tw[k].values() for x in l}|{w[1] for w in c['white'].values()}|{b[1] for b in c['buffs']}
-    for n in need:
+    for n in sorted(need):
         if n in ic:icons.setdefault(n,ic[n])
     s=R(f'guides/{k}/app.html')
     for a,b in(('%TWINKJS%',js.replace('%TWINK%',D(tw[k])).replace('%CLASSCFG%',D(c))),('%TWINKCSS%',css),('%HERO3D%',h3),('%ICONS%',D(icons))):
