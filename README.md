@@ -2,7 +2,7 @@
 
 Three interactive guides, one page each: **Druid**, **Paladin** and **Priest**. Set your level and everything follows it: talents, rotation, gear, trainer list and route.
 
-Open `site/druid.html`, `site/paladin.html` or `site/priest.html`.
+**Live: https://gunkers-io.github.io/levelling-guides/**
 
 ## What is in here
 
@@ -12,7 +12,7 @@ Open `site/druid.html`, `site/paladin.html` or `site/priest.html`.
 | `shared/` | Used by all three: the twinked kit (`twink.js`, `twink.css`), class settings (`config.py`), the 3D figure (`hero3d.js`, `figures.js`) |
 | `data/` | The buyable gear path, its icons, and the quests used by the model |
 | `model/` | The levelling speed model behind the hours in the guides |
-| `site/` | The built pages. Don't edit these by hand |
+| `site/` | What the website serves. `index.html` (the start page) is edited by hand; the three guides are built |
 
 ## Change something
 
@@ -20,7 +20,9 @@ Open `site/druid.html`, `site/paladin.html` or `site/priest.html`.
 2. `python3 tools/build.py`
 3. `pip install playwright && playwright install chromium && python3 tools/check.py` opens every tab at levels 1, 20, 35 and 60, on desktop and phone.
 
-Only when the 3D figure changes: `npm i && npm run bundle`, then build again.
+4. Push to `main`: the website updates by itself.
+
+Only when the 3D figure changes: `npm i && npm run bundle`, then build again and run `python3 tools/figures.py` for the start page pictures.
 
 New game data: `python3 tools/gen_twink.py <wowsims/forever>/assets/database/db.json`, then `python3 tools/geticons.py <clone of Gethe/wow-ui-textures>`.
 

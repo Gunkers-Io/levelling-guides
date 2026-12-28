@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Levelling guides for WoW Forever</title>
+<meta name="description" content="Pick Druid, Paladin or Priest. Set your level and see what to press, what to buy and where to go next, from 1 to 60.">
+<meta property="og:title" content="Levelling guides for WoW Forever">
+<meta property="og:description" content="Druid, Paladin and Priest, 1 to 60. Set your level and everything follows it.">
+<meta property="og:image" content="https://gunkers-io.github.io/levelling-guides/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0a0d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0b0a0d;color:#efe9e2;font:17px/1.5 Barlow,system-ui,sans-serif}
+header{padding:30px clamp(18px,4vw,56px) 22px;display:flex;flex-wrap:wrap;gap:6px 40px;align-items:end;justify-content:space-between}
+h1{margin:0;font:800 clamp(38px,5vw,64px)/.95 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;text-wrap:balance}
+header p{margin:0;max-width:44ch;color:#b9b0ab}
+main{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:560px}
+a.c{position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:inherit;text-decoration:none;padding:26px clamp(18px,2.4vw,36px) 30px;isolation:isolate;background:var(--g)}
+a.c img{position:absolute;z-index:-1;left:50%;top:4%;height:74%;width:auto;max-width:none;transform:translateX(-50%);transition:transform .5s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 24px 24px #0009)}
+a.c::after{content:'';position:absolute;inset:45% 0 0;z-index:-1;background:linear-gradient(transparent,#0b0a0df2 62%)}
+a.c:hover img,a.c:focus-visible img{transform:translateX(-50%) scale(1.05)}
+a.c:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
+h2{margin:0;font:800 clamp(38px,4.4vw,60px)/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:var(--a)}
+a.c p{margin:6px 0 16px;max-width:34ch}
+.go{align-self:flex-start;background:var(--a);color:#140f0a;font-weight:600;padding:11px 20px;border-radius:9px;min-height:44px}
+.d{--a:#ffb35c;--g:radial-gradient(90% 60% at 50% 36%,#2f6b45,#10261b 70%,#0b0a0d)}
+.p{--a:#ffd873;--g:radial-gradient(90% 60% at 50% 36%,#3d5ea8,#141f3d 70%,#0b0a0d)}
+.s{--a:#d9b8ff;--g:radial-gradient(90% 60% at 50% 36%,#6a3f8f,#241433 70%,#0b0a0d)}
+footer{padding:18px clamp(18px,4vw,56px) 26px;color:#a59c97;font-size:15px}footer a{color:#e6d9cc}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}a.c{min-height:440px}a.c img{height:72%}}
+@media(prefers-reduced-motion:reduce){a.c img{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Levelling guides for WoW Forever</h1><p>Pick your class, set your level, and see what to press, what to buy and where to go next.</p></header>
+<main>
+<a class="c d" href="druid.html"><img src="img/druid.webp" alt=""><h2>Druid</h2><p>Bear to 20, then Cat Form, with a healing spec from 40 if you want it. Fast on foot and hardly ever stops to eat.</p><span class="go">Open the Druid guide</span></a>
+<a class="c p" href="paladin.html"><img src="img/paladin.webp" alt=""><h2>Paladin</h2><p>Retribution with a slow two-hander, one mob at a time. Gains the most from world buffs, and the mount is free.</p><span class="go">Open the Paladin guide</span></a>
+<a class="c s" href="priest.html"><img src="img/priest.webp" alt=""><h2>Priest</h2><p>Shadow from the first talent point, with Shadowform at 35. Kills fastest of the three once it gets there.</p><span class="go">Open the Priest guide</span></a>
+</main>
+<footer>In our model all three finish within a few hours of each other. A fan project, not linked to Blizzard. <a href="https://github.com/Gunkers-Io/levelling-guides">Code and method on GitHub</a>. Also from us: <a href="https://gunkers-io.github.io/">Raid ghost</a>.</footer>
+</body>
+</html>
