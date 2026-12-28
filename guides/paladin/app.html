@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paladin · Levelling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE: in-game companion for a Prot Paladin alt, same shell as the Warlock Endgame tool.
+   IDEA: a one-screen app beside the game: build switcher on top, tab rail on the left, Ask Claude on the right.
+   PICTURE: the Play view itself (opener strip + priority), and a Consecration ring holding four foes.
+   COLOUR and TYPE: void night, holy gold accent (Prot) or ember red (Ret), Barlow Condensed + Barlow + JetBrains Mono.
+   LAYOUT: grid app shell, rail collapses to a bottom bar under 900px, Ask drawer becomes full screen. */
+:root{
+ --void:#04030a;--panel:#0b0a1a;--panel2:#12102a;--line:#26224a;--line2:#3a3470;
+ --fg:#ece9ff;--muted:#9a95c4;--dim:#6b6694;
+ --holy:#ffd36b;--holy2:#fff0bf;--fel:#7dff5a;--ember:#ff7a1f;--ice:#9fe3ff;--gold:#ffc857;--blood:#ff4d6d;
+ --acc:var(--holy);--acc2:var(--holy2);--accGlow:rgba(255,211,107,.30);
+ --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+ color-scheme:dark}
+body[data-spec=ret]{--acc:#ff8a5c;--acc2:#ffc9b0;--accGlow:rgba(255,122,70,.30)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--void);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
+ background-image:radial-gradient(900px 600px at 85% -5%,rgba(255,211,107,.12),transparent 60%),radial-gradient(700px 500px at 0% 20%,var(--accGlow),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(0,83,160,.25),transparent 60%);background-attachment:fixed}
+a{color:var(--ice)}
+h2,h3{font-family:var(--display);text-transform:uppercase;margin:0;line-height:.98;letter-spacing:.02em;text-wrap:balance}
+.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-columns:84px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "rail main ask"}
+/* top */
+.top{grid-area:top;display:flex;align-items:center;gap:16px;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(4,3,10,.82);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;flex:none;cursor:pointer}
+.msig{position:relative;width:46px;height:46px;flex:none}
+.msig svg{position:absolute;inset:-7px;width:60px;height:60px;overflow:visible}
+.msig img{position:absolute;inset:9px;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--acc),0 0 18px 5px var(--accGlow);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--acc),0 0 26px 9px var(--accGlow)}}
+.ring1{animation:spin 60s linear infinite;transform-origin:50% 50%}.ring2{animation:spin 38s linear infinite reverse;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bt{display:flex;flex-direction:column}
+.eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember)}
+.bn{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;line-height:.95}
+.bn i{font-style:normal;color:var(--acc)}
+.builds{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}
+.bld{all:unset;cursor:pointer;display:grid;grid-template-columns:34px auto;column-gap:8px;align-items:center;padding:4px 10px 4px 4px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));flex:none}
+.bld:hover{border-color:var(--line2)}.bld:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.bld img{grid-row:1/3;width:34px;height:34px;border-radius:7px;filter:grayscale(.75) brightness(.7);border:1px solid #444}
+.bld .t{font-family:var(--display);font-weight:800;font-size:16px;text-transform:uppercase;line-height:1.05;white-space:nowrap}
+.bld .r{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.bld[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 6px 26px -8px var(--accGlow)}
+.bld[aria-pressed=true] img{filter:none;border-color:var(--acc)}.bld[aria-pressed=true] .t{color:var(--acc2)}
+.tools{display:flex;gap:8px;flex:none;align-items:center}
+.tbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tbtn:hover{border-color:var(--line2);color:var(--fg)}.tbtn:focus-visible{outline:2px solid var(--ember)}
+.tbtn kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:1px 5px;color:var(--dim)}
+.tbtn.ask1{border-color:var(--acc);color:var(--acc2)}.tbtn.ask1[aria-pressed=true]{background:var(--acc);color:#140d00}
+.lvlbox{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:2px 4px;background:var(--panel)}
+.lvlbox button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;font-family:var(--display);font-weight:800;font-size:20px;color:var(--fg)}
+.lvlbox button:hover{background:var(--panel2)}.lvlbox button:focus-visible{outline:2px solid var(--ember)}
+.lvlbox .lv{font-family:var(--display);font-weight:800;font-size:24px;color:var(--gold);min-width:2.1ch;text-align:center;line-height:1}
+.lvlbox small{font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.1em}
+/* rail */
+.rail{grid-area:rail;display:flex;flex-direction:column;gap:3px;padding:10px 7px;border-right:1px solid var(--line);background:rgba(4,3,10,.6);overflow-y:auto;scrollbar-width:none}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.rail button:hover{color:var(--fg);background:rgba(255,255,255,.03)}.rail button:focus-visible{outline:2px solid var(--ember)}
+.rail img{width:32px;height:32px;border-radius:8px;filter:grayscale(.85) brightness(.7);border:1px solid #333}
+.rail button[aria-current=page]{background:var(--panel2);color:var(--acc2);box-shadow:inset 3px 0 0 var(--acc)}
+.rail button[aria-current=page] img{filter:none;border-color:var(--acc)}
+/* main */
+main{grid-area:main;overflow:auto;padding:16px 22px 26px;scrollbar-color:var(--line2) transparent}
+.view{display:none;flex-direction:column;gap:14px;max-width:1480px;margin:0 auto}
+.view.on{display:flex;animation:vin .28s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}
+.vh .num{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc)}
+.vh h2{font-size:clamp(24px,2.4vw,34px);font-weight:800;margin-top:2px}
+.vh p{margin:5px 0 0;color:var(--muted);max-width:80ch;font-size:15px}.vh p b{color:var(--fg)}
+.panel{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.k2,.panel>.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ember)}
+.seg{display:inline-flex;gap:3px;padding:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--fg)}.seg button:focus-visible{outline:2px solid var(--ember)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--acc2);box-shadow:inset 0 -2px 0 var(--acc)}
+.cock{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.card .v{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1}
+.card .s{color:var(--muted);font-size:14.5px}.card .s b{color:var(--fg)}
+.card.acc{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.note{border-left:3px solid var(--acc);background:linear-gradient(90deg,var(--accGlow),transparent);padding:11px 15px;border-radius:0 10px 10px 0;font-size:14.5px}
+.note b{color:var(--acc2)}.note.warn{border-left-color:var(--ember);background:linear-gradient(90deg,rgba(255,122,31,.16),transparent)}
+.unv{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ember);border:1px solid var(--ember);border-radius:99px;padding:0 6px;white-space:nowrap;vertical-align:1px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:min(560px,64vh);display:flex;align-items:flex-end;box-shadow:0 30px 80px -30px rgba(255,211,107,.25),inset 0 0 0 1px rgba(255,255,255,.03)}
+.scene{position:absolute;inset:0}
+.scene svg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,4,10,.94) 0%,rgba(3,4,10,.72) 32%,rgba(3,4,10,.1) 52%,transparent 62%),linear-gradient(0deg,rgba(3,4,10,.75),transparent 35%);pointer-events:none}
+.lyr{transition:transform .9s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.htxt{position:relative;z-index:2;padding:36px 40px 34px;max-width:620px}
+.hero .kick{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);opacity:0;animation:rise .7s .1s ease forwards}
+.hero h1{font-family:var(--display);text-transform:uppercase;margin:8px 0 0;font-size:clamp(56px,7.4vw,112px);font-weight:800;line-height:.84;letter-spacing:.01em;color:#f4efe0;text-shadow:0 2px 0 #000,0 0 40px rgba(255,211,107,.18);opacity:0;animation:rise .8s .2s ease forwards}
+.hero h1 span{display:block;text-shadow:none;background:linear-gradient(180deg,#fff6d6 0%,var(--acc) 45%,#b8862a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:50ch;margin:16px 0 0;color:#cfcbe6;font-size:17px;opacity:0;animation:rise .8s .35s ease forwards}.hero p b{color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;opacity:0;animation:rise .8s .45s ease forwards}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:#cfcbe6;background:rgba(3,4,10,.55);backdrop-filter:blur(6px)}
+.tag.hot{border-color:var(--acc);color:var(--acc2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;opacity:0;animation:rise .8s .55s ease forwards}
+.cta button{all:unset;cursor:pointer;padding:12px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(3,4,10,.5);backdrop-filter:blur(6px);font-family:var(--display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.05em;transition:transform .15s,border-color .15s}
+.cta button:first-child{background:linear-gradient(180deg,#ffe39a,var(--acc));color:#160f00;border-color:var(--acc);box-shadow:0 8px 30px -8px var(--accGlow)}
+.cta button:hover{transform:translateY(-2px);border-color:var(--acc)}.cta button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ringA{animation:dash 14s linear infinite}.ringB{animation:dash 22s linear infinite reverse}
+@keyframes dash{to{stroke-dashoffset:-320}}
+.consPulse{animation:cpulse 3.4s ease-in-out infinite;transform-origin:880px 430px}
+.cape{animation:sway 7s ease-in-out infinite;transform-origin:0 250px;transform-box:view-box}@keyframes sway{50%{transform:skewX(-1.6deg)}}
+.rays{animation:beam 2.4s ease-in-out infinite}
+@keyframes cpulse{50%{opacity:.72;transform:scale(1.03)}}
+.beam{animation:beam 6s ease-in-out infinite}@keyframes beam{50%{opacity:.65}}
+.hamGlow,.shGlow{animation:beam 3s ease-in-out infinite}
+.clouds{animation:drift 60s linear infinite alternate}@keyframes drift{to{transform:translateX(-80px)}}
+.fog{animation:drift 40s ease-in-out infinite alternate}.fog.front{animation-duration:28s;animation-direction:alternate-reverse}
+.eyes{animation:blink 5s steps(1) infinite}@keyframes blink{96%{opacity:0}}
+.stars circle{animation:tw 4s ease-in-out infinite}.stars circle:nth-child(3n){animation-delay:-1.3s}.stars circle:nth-child(3n+1){animation-delay:-2.6s}
+@keyframes tw{50%{opacity:.25}}
+.hcard{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;align-items:start}
+.hcard img{grid-row:1/4;width:48px;height:48px;border-radius:9px;border:2px solid #555;box-shadow:0 0 0 1px #000}
+.hcard.acc img{border-color:var(--acc)}
+.hcard:hover{transform:translateY(-2px)}.hcard{transition:transform .15s,border-color .15s}
+.jump{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}.jump:hover{border-color:var(--line2)}.jump:focus-visible{outline:2px solid var(--ember)}
+/* play */
+.opener{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 2px}
+.op{text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;text-align:center}
+.op .ic{position:relative;width:52px;height:52px;border-radius:9px;border:2px solid #666;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
+.op .ic img{width:100%;height:100%;border-radius:7px;display:block}
+.op .ic .n{position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#140d00;font-family:var(--mono);font-size:12px;font-weight:700;display:grid;place-items:center}
+.op .l{font-size:12.5px;line-height:1.2;font-weight:600}.op .c{font-size:11.5px;color:var(--muted);line-height:1.2}
+.opa{align-self:center;margin-top:-30px;color:var(--acc);font-family:var(--mono);font-size:15px}
+.prio{display:flex;flex-direction:column;gap:5px}
+.pr{display:grid;grid-template-columns:22px 34px 1fr;gap:9px;align-items:center;background:linear-gradient(90deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.pr .rk{font-family:var(--display);font-weight:800;font-size:20px;color:var(--acc);text-align:center}
+.pr img{width:34px;height:34px;border-radius:7px;border:1px solid #666;display:block}
+.pr .t{font-weight:700;font-size:14.5px;line-height:1.2}.pr .w{font-size:13px;color:var(--muted);line-height:1.3}.pr .w b{color:var(--fg)}
+.pr>span:last-child{display:flex;flex-direction:column;gap:1px}
+.pr.hot{border-color:var(--ember)}.pr.hot .rk{color:var(--ember)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:4px}
+.rule .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.rule .s{font-size:13.5px;color:var(--muted);line-height:1.4}.rule .s b{color:var(--fg)}
+.macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.macro{background:#05040d;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.macro .h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.macro button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;padding:4px 9px;border:1px solid var(--line2);border-radius:4px;color:var(--acc2)}
+.macro pre{margin:0;padding:12px;font-family:var(--mono);font-size:13px;color:var(--acc2);white-space:pre;overflow-x:auto}
+.fig4{background:#05040d;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fig4 svg{display:block;width:100%;height:auto}
+/* side */
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+.side .panel{padding:12px;gap:9px}
+.stl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stc{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:3px}
+.stc:hover{border-color:var(--line2)}.stc:focus-visible{outline:2px solid var(--ember)}
+.stc .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.stc .v{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.05;text-transform:uppercase}
+.stc .s{font-size:12.5px;color:var(--muted);line-height:1.3}
+.stc.wide{grid-column:1/-1}.stc.nx{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.glance{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px;margin:0}
+.glance dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:2px}
+.glance dd{margin:0}
+.ktal{display:flex;flex-wrap:wrap;gap:6px}
+.ktal button{all:unset;cursor:pointer;position:relative;width:38px;height:38px;border-radius:7px;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 0 1px #000}
+.ktal button.off{border-color:#444;filter:grayscale(1) brightness(.6)}
+.ktal img{width:100%;height:100%;display:block}
+.ktal .rk{position:absolute;right:1px;bottom:0;font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--gold);text-shadow:0 0 3px #000,0 0 3px #000}
+/* talents */
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:linear-gradient(90deg,var(--panel2),var(--panel));border:1px solid var(--acc);border-radius:12px;padding:12px 16px}
+.tt-bar .split{font-family:var(--display);font-weight:800;font-size:38px;color:var(--gold);line-height:1}
+.tt-bar .note2{flex:1 1 320px;font-size:14.5px;color:var(--muted)}.tt-bar .note2 b{color:var(--fg)}
+.tt-bar a{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.tseg{display:flex;flex-direction:column;gap:4px}.tseg .seg button{padding:5px 10px}
+.nextpt{border-left:4px solid var(--ember);padding-left:12px}
+.nextpt .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.nextpt .v{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1.1}
+.trees{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.twin{flex:1 1 320px;max-width:380px;border-radius:10px;border:2px solid #3a3020;box-shadow:inset 0 0 0 1px #000,0 10px 30px rgba(0,0,0,.45);overflow:hidden;background:#0b0b10}
+.twin-h{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:linear-gradient(#2a2216,#17120b);border-bottom:1px solid #3a3020}
+.twin-h b{font-family:var(--display);font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#f3d38a}
+.twin-h span{font-family:var(--mono);font-size:13px;color:#f3d38a}
+.tgrid{position:relative;display:grid;grid-template-columns:repeat(4,64px);grid-auto-rows:86px;column-gap:14px;justify-content:center;padding:16px 10px 6px}
+.twin.h .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(230,190,90,.22),transparent 70%),linear-gradient(#15120a,#0a0806)}
+.twin.p .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(70,120,200,.28),transparent 70%),linear-gradient(#0a1020,#06080f)}
+.twin.r .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(200,80,60,.24),transparent 70%),linear-gradient(#150b09,#0a0605)}
+.twin-f{display:flex;justify-content:space-between;padding:8px 14px;font-family:var(--mono);font-size:12px;color:#c9b88a;background:#120f0a;border-top:1px solid #3a3020}
+.slot{position:relative;align-self:start;justify-self:center;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;z-index:1}
+.ico{position:relative;width:52px;height:52px;border-radius:6px;border:2px solid #4a4a4a;box-shadow:inset 0 0 0 1px #000,0 2px 6px rgba(0,0,0,.6);filter:grayscale(1) brightness(.55);background:#111}
+.ico img{width:100%;height:100%;border-radius:4px;display:block}
+.rkb{position:absolute;right:-8px;bottom:-8px;font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 4px;border-radius:3px;background:#000;border:1px solid #444;color:#9a9a9a;line-height:1.2}
+.lbl{font-size:10.5px;line-height:1.15;text-align:center;color:#8a8f99;max-width:76px}
+.slot.skip{opacity:.35}.slot.skip .lbl{color:#5a5f68;text-decoration:line-through}
+.slot.plan .ico{filter:grayscale(.3) brightness(.85);border-color:#2d5c8f;border-style:dashed}.slot.plan .lbl{color:#b9c6d6}
+.slot.part .ico{filter:none;border-color:#3fd43f}.slot.part .rkb{color:#3fd43f;border-color:#3fd43f}
+.slot.full .ico{filter:none;border-color:#f2c94c}.slot.full .rkb{color:#f2c94c;border-color:#f2c94c}
+.slot.part .lbl,.slot.full .lbl{color:#eee}
+.slot.next .ico{filter:none;border-color:var(--ember);animation:pls 1.4s ease-in-out infinite}.slot.next .lbl{color:var(--ember);font-weight:600}
+@keyframes pls{50%{box-shadow:0 0 0 5px rgba(255,122,31,.35)}}
+.slot.sel .ico{outline:2px solid var(--ice);outline-offset:3px}
+.slot:focus-visible{outline:none}.slot:focus-visible .ico{outline:3px solid var(--ember);outline-offset:3px}
+.arrow-v{position:relative;justify-self:center;width:8px;z-index:0;pointer-events:none}
+.arrow-v::before{content:"";position:absolute;left:2px;top:56px;bottom:16px;width:4px;background:#5a5a5a;border-radius:2px}
+.arrow-v::after{content:"";position:absolute;left:-3px;bottom:6px;border:7px solid transparent;border-top:10px solid #5a5a5a;border-bottom:0}
+.arrow-v.on::before{background:#3fd43f}.arrow-v.on::after{border-top-color:#3fd43f}
+.tinfo{background:#0b0b10;border:1px solid #3a3020;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;max-width:776px;margin:0 auto;width:100%}
+.tinfo .t{font-family:var(--display);font-weight:800;font-size:22px;color:#f3d38a;text-transform:uppercase}
+.tinfo .r{font-family:var(--mono);font-size:12px;color:var(--acc)}.tinfo .d{color:#d8dde6}.tinfo .w{font-size:13px;color:var(--muted)}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.node{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:4px solid #2d5c8f;border-radius:6px;padding:8px 11px}
+.node .lv{font-family:var(--mono);font-size:11.5px;color:var(--muted)}.node .n{font-weight:600;font-size:14px}
+.node.r{border-left-color:#d0614a}.node.h{border-left-color:#c9a64a}.node.flex{border-left-style:dashed}
+.node.big{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(255,200,87,.12),var(--panel))}.node.big .n{color:var(--gold)}
+.node.done{opacity:.5}.node.now{box-shadow:inset 0 0 0 1px var(--ember)}
+/* level */
+.lvrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lvbig{font-family:var(--display);font-weight:800;font-size:72px;line-height:.8;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:-3px 2px 0 var(--ember)}
+.slider{flex:1 1 280px;display:flex;flex-direction:column;gap:4px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.cv{display:flex;align-items:center;gap:10px}
+.ci{flex:none;width:40px;height:40px;border-radius:6px;border:2px solid #4a4a4a;overflow:hidden;background:#111;display:grid;place-items:center}
+.ci img{width:100%;height:100%;display:block}.ci.tal{border-color:#3fd43f}.ci.q3{border-color:#0070dd}.ci.q4{border-color:#a335ee}
+.ci svg{width:24px;height:24px}
+.route{display:flex;flex-direction:column;gap:6px}
+.band{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.band .lv{font-family:var(--display);font-weight:800;font-size:22px;color:var(--gold);line-height:1}
+.band .z{font-weight:600}.band .d{font-size:13.5px;color:var(--muted)}
+.band.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.check{display:grid;grid-template-columns:1fr;gap:5px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
+.ck .lv{font-family:var(--mono);font-size:11px;color:var(--gold);display:block}
+.ck .t{font-size:14px}.ck.done{opacity:.45}.ck.done .t{text-decoration:line-through}
+/* quests / gear tables */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.lv{font-family:var(--mono);color:var(--gold);white-space:nowrap}
+a.q2{color:#1eff00}a.q3{color:#4fa3ff}a.q4{color:#c77dff}
+.qc{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.qc img{width:44px;height:44px;border-radius:8px;border:2px solid #666}
+.qc.best img{border-color:var(--acc)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;padding:5px 10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.chip.top{background:var(--acc);color:#140d00;border-color:var(--acc)}
+.chain .ar{color:var(--ember);font-family:var(--mono)}
+ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14.5px;color:var(--muted)}ul.tight b{color:var(--fg)}
+.spl{color:var(--fg);text-decoration:underline dotted color-mix(in srgb,var(--acc) 70%,transparent);text-underline-offset:3px;cursor:help}
+.foot{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}.foot a{color:var(--muted)}
+/* tooltip */
+.wtip{position:fixed;z-index:60;width:max-content;max-width:300px;background:rgba(6,8,22,.97);border:1px solid #8c8ca6;border-radius:6px;padding:9px 12px;box-shadow:0 0 0 1px #000,0 8px 24px rgba(0,0,0,.6);pointer-events:none;font-size:13.5px;line-height:1.35;display:flex;flex-direction:column;gap:3px}
+.wtip[hidden]{display:none}
+.wtip .tt-ic{display:flex;gap:9px;align-items:center}.wtip .tt-ic img{width:34px;height:34px;border-radius:5px;border:1px solid #666}
+.wtip .tt-n{font-size:16px;font-weight:700;color:#fff}.wtip .tt-n.q3{color:#4fa3ff}.wtip .tt-n.q4{color:#c77dff}
+.wtip .tt-r{color:#fff;font-size:12.5px}.wtip .tt-d{color:#ffd100}.wtip .tt-g{color:#1eff00}
+.wtip .tt-b{color:#3fd43f;font-family:var(--mono);font-size:12px;margin-top:3px}.wtip .tt-b.skip{color:#9a9a9a}
+.wtip .tt-why{color:var(--acc2);font-size:12.5px;border-top:1px solid #2a2a40;padding-top:5px;margin-top:3px}
+/* palette */
+.pal{position:fixed;inset:0;z-index:80;background:rgba(2,1,6,.6);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding-top:10vh}
+.pal[hidden]{display:none}
+.palb{width:min(640px,94vw);background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--acc);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.palb input{all:unset;padding:14px 16px;font-size:17px;border-bottom:1px solid var(--line);color:var(--fg)}
+.palr{overflow:auto;padding:6px}
+.palr button{all:unset;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px}
+.palr button[aria-selected=true],.palr button:hover{background:rgba(255,255,255,.06)}
+.palr img{width:32px;height:32px;border-radius:6px;border:1px solid #444}
+.palr .n{font-weight:600}.palr .d{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palr .ty{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.palr .empty{padding:14px;color:var(--muted);font-size:14px}
+.flash{animation:flash 1.6s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--acc),0 0 30px var(--accGlow)}}
+/* ask */
+.ask{grid-area:ask;width:390px;border-left:1px solid var(--line);background:rgba(8,7,20,.94);display:flex;flex-direction:column;min-height:0}
+.ask[hidden]{display:none}
+.askh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.askh .t{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1}.askh .s{font-size:12px;color:var(--muted)}
+.askh button{all:unset;cursor:pointer;margin-left:auto;color:var(--muted);font-size:18px;padding:4px 8px}
+.askl{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--panel2);border:1px solid var(--line2)}
+.msg.a{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid var(--line);white-space:normal}
+.msg.a p{margin:0 0 7px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:4px 0 7px;padding-left:20px}.msg.a b{color:var(--acc2)}
+.msg.err{border-color:var(--blood);color:#ffb3c0}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{all:unset;cursor:pointer;font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.3)}
+.sugg button:hover{border-color:var(--acc)}
+.askf{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.askf textarea{flex:1;resize:none;min-height:40px;max-height:140px;background:#05040d;border:1px solid var(--line2);border-radius:10px;color:var(--fg);font:inherit;font-size:15px;padding:9px 11px}
+.askf textarea:focus{outline:none;border-color:var(--acc)}
+.askf button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--acc2);font-size:17px;flex:none}
+.askf button.send{background:var(--acc);color:#140d00;border-color:var(--acc)}
+.askf button[aria-pressed=true]{background:var(--blood);color:#fff}
+.askf button[hidden]{display:none}
+.asknote{font-size:11.5px;color:var(--dim);padding:0 12px 10px}
+@media(max-width:900px){.hero{display:block;min-height:0}.scene{position:relative;height:300px}.scene svg{inset:0;width:100%;height:100%}.scrim{background:linear-gradient(0deg,var(--void),transparent 45%)}.htxt{padding:0 18px 22px;margin-top:-40px}.hero h1{font-size:58px}}
+@media(max-width:1180px){.cock,.two{grid-template-columns:1fr}.side{position:static}.cols3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "main" "rail"}
+ .rail{flex-direction:row;overflow-x:auto;border-right:0;border-top:1px solid var(--line);padding:5px 6px}
+ .rail button{flex:1 0 58px;padding:6px 2px;font-size:9px}.rail img{width:26px;height:26px}
+ .rail button[aria-current=page]{box-shadow:inset 0 3px 0 var(--acc)}
+ .top{flex-wrap:wrap;gap:8px 10px;padding:8px 10px}.eyebrow{display:none}.bn{font-size:21px}
+ .builds{order:3;flex-basis:100%}.tbtn .lbl,.tbtn kbd{display:none}
+ .ask{position:fixed;inset:0;width:auto;z-index:70}
+ .cols3,.cols2,.grid3,.macros{grid-template-columns:1fr}main{padding:12px 12px 20px}
+ .band{grid-template-columns:60px minmax(0,1fr)}.band .d:last-child{grid-column:2}
+}
+@media(max-width:420px){.tgrid{grid-template-columns:repeat(4,58px);column-gap:12px}.slot{width:58px}.ico{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+%TWINKCSS%
+</style>
+</head>
+<body data-spec="prot">
+<div class="app">
+
+<header class="top">
+  <a class="brand" href="#home" data-go="home" aria-label="Paladin levelling, home">
+    <span class="msig" aria-hidden="true"><svg viewBox="0 0 100 100"><g class="ring1" fill="none" stroke="var(--holy)" stroke-opacity=".6"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43" stroke-width="2" stroke-dasharray="1 5"/></g><g class="ring2" fill="none" stroke="var(--acc)" stroke-opacity=".85"><path d="M50 10v80M10 50h80" stroke-width="1.4"/><circle cx="50" cy="50" r="30" stroke-width="1.2" stroke-dasharray="6 6"/></g></svg><img id="coreImg" src="" alt=""></span>
+    <span class="bt"><span class="eyebrow">WoW Forever · Horde · 1–60</span><span class="bn">Paladin <i>Levelling</i></span></span>
+  </a>
+  <div class="builds" id="builds" role="group" aria-label="Choose your build"></div>
+  <div class="tools">
+    <div class="lvlbox" role="group" aria-label="Your level"><button type="button" id="lvDn" aria-label="Level down">−</button><span style="display:flex;flex-direction:column;align-items:center"><small>LEVEL</small><span class="lv" id="lvTop">10</span></span><button type="button" id="lvUp" aria-label="Level up">+</button></div>
+    <button type="button" class="tbtn" id="srchBtn" aria-label="Search"><span aria-hidden="true">⌕</span><span class="lbl">Search</span><kbd>/</kbd></button>
+    <button type="button" class="tbtn ask1" id="askBtn" aria-pressed="false"><span aria-hidden="true">✦</span><span class="lbl">Ask Claude</span></button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Sections">
+  <button type="button" data-go="home"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0HSvBnwp+O37PllpOm2umRXbWaKkkCqjh1Uc7uSrgk5zzyc9apWXwJn0XTvDPhLTPCugSaXHHJFqs1yM3DHruVuoJPPHTgZryn9lDTbe68BWt3o2t63Z66lzJutCp+zzIT0XIx2Jz1BBr7+0SN7vTLe61C3VbtVwX7n61+cToSxmLnhIza5G99n/wT6adf6tTjVtfm/r7j5p8SfBVLL4VXdlYaLayX964JkjgC7IwOg4yOefwzXyc37Ny6Dqc+r+L7s6bocZJVJXG5wOcAj73Tt+dfqhqVpC9uQygg9q+Jv2rdPh1S3nh1a5v4bCGB/ISyQEiQcqD/s8c1EoVsoxEaEKtlUsnpqa0akcdBznFNx1Pl281L4VLqNwtroytAJGEbNuyVzwTz6UV5AY7kHCs+BwMjFFfdLBr/n5L7zxnmGvwn3z+yppOoWPhiwhs9D1S0mYB2lmmDxfNnewznyzyMAAcHnNfbmkzJFbmF5S7oBuJrw7S/EfhT4d/C+wsNIMcMxtI2mlJXczlRlif84zUnh74kWN1MshvWb5PNkJOAoAOc+tfnn9qRy7GyqO7lN38kfQSwNTGUFyqyjp5nuk95BNc/Zd4V8ZB9a8m+IngGDV4Z5vs6NvX5gVzz61weofGbTLfxeIPt+7e21Wzt+b0Gepx+ma9X0DxXB4j01ImkQysvykn5X/H1rDG5rSzSTpVouD3i+5NLBVMuftIO6a1PhPVvhg8ev30fkwjbcSLjyjxhj70V7Trukaf/wAJTqf+in/j7l7f7Zor0Ywq2XvGDxmHv8KPlPxJrGrt4N0tG1S9KtJEpUztgjHTr0qvpOq6othMy6ldg7FGRM3Qk5HWiitK38L5/qa0/wCEcTr+p6lJqC+ZqF02y/kK7pWO07hyOeK+mPAes6utvldVvVPzHInYcjp3ooqc8/h0fVk0vtHFXl/fXGoT3Fxe3Es0kjO8kkhZnYnJJJPJJ70UUV9LHZHzj3P/2Q==" alt="">Home</button>
+  <button type="button" data-go="play"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4RtzJdauBIZbmSSQ9i7SE/wAzk19efDP4f6F4d8DR6drulrfajIv9pairIrAqpXy7YMSQuTJgtjqW67RXz38NbCy0qc+Otdi/0azfbYREY+03XUY7EJy2OOQoPBNfRnw8nvYfBfiXW9blihW4t5J3mlYKrKPmQbjk5LYUDjJz1r5XP8VUajSptrXp37Hp4CjFpuW6PZPAGlaDeeELyC/0DQPNOoO/mNZxv5KuqsoUMBhBhhj6de+14Ttfh34r1S90eC08MXsBt3t50MUUhiLZVXUA5BBXGffA5rkPDcDaro2vaVAxJu4I5UViFDgMQBuGSitlfmHIznjHNHw54PksPGHhbXIYZNNstNtmjSP7PLFJeI6gAyqVKR4IBIRnVmw4CZNerhKtRUopanFUtGbsfCmrz6xo3iC+0eLVrxksriS2VhIwBCMVHGeOlFdH4/0OR/iz4oaAIkR1e7KLvXhfOfA5NFepGWmtzsU49g8GWGpeP9fjtgkVhoeh2bXVxIwdobaNcbpGxlmZnYHA6s2OB090xb6rqsXgDwTbS6ktvmR76ZljknccedOwylvEueNx+UerE1zWmWN9oPhi2stPuIfD2g2u159UvJEEF07Nlbll2lrrckkiCFVO1eGH3mN6/wDHHg3w54fMVvZz2+iLdG6bTC4+06/Jn5JLgDHkWowwWMEkhs85Jrx8U4O0oRu1sTQi4bu1z1fwz4q0vwD401LT/Gtnd6lBFC9hc/YiAzMjJh/nI+Vth79COua7PRfiz4P1i8trDRtB8Y6nKp3R21rFazY24BZvnJVfVjgAdTXDeGvjxok7/wDCSeLYdHOky5dZHsIDcO3VlUFQSewPQDqa6i4+LNt4g8N3mtaSmgaRps8pxFEqA3CKvEcu35mwD1HQnpXhwzmtQjZRf3dTq+pKWqs/mfEvjqNP+Fo+JfLvoVT+1braHk3sB5zdWVSCfccHtRWFrevLP4m1GdUCiS6lcLnplycdKK+2hOu4p3J/cd/xRU11QmpSbAF2nC44xxnj8zWPNJJLKZZZGdy2SzHJJ9c0UVyUfhRjiNywbm5nDtNcSyFVCqXcnAyOBntyantZ54dxhmkjOOqMR/noKKKioOlsyc/Mdzck8knvRRRXqLY8Vn//2Q==" alt="">Play</button>
+  <button type="button" data-go="talents"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6G+HTeE/iR8PbSVbKy1FtNZXjg2hY4ZUG393/AHV47dMnHFc38XPiLrHgPwrd2mg6fNDMN0S29nCckgdfMPOPoufetv4HeFNI8D+DLzUbZ90rW5LksRlEJbpk45z65r5E/aH+O/i3xB8QrzSNK1M2ul2jlESEAbiRgknr3xX5bhKNHHUadTDpKab1tbRef9XPvnRp/XKkXd0o/g/+HuaXgn9pXxcZJvCfj3TbfVNFldlK3xaN4lOfkWU5PBPG4HGMdMV9U/Dy2+HF78PZ/Fnh3QRZBGaFmljDsrBVPydRjlcEflX5u6NpOo+JNLvGN69xdJhlRj/tDNfox+z7pN9pH7NNrZyIrSli+2QY4MS8fnx9a1zvBUJwm/tW/Hua4+gqWGjVirXa+f6HyfrPxl0WLxJqEQ8H6dhbmRR5lt83DHrk5z9eaK4zxOV/4TfWfNuIVk+3T7lSEAA+Y2QPaivWpUsNyL3Ht3O7+zqX8v4s+7fBFpbT+IH1WbVVWJ4pIItOiBACsANzk9/0r87/AIvaFqHhv4tazo9/GY3guNvIxuGBgj2IwR7GvsnSPHOmJqC69Ne+QZoYpE0pBsVSMbvn56nHatL4p/BnQv2hPCNr4y0bZpfiGOIxg5GyYAsAH4ySMYB9Dz0GPleEsZKjKWHrdL2/X1MMfCdCXtZ/DKyv2a6f8E+e/wBlLwzpHiXx066uAkHltGTjIbjPP5V9r+MWuvCHgfT9K0e3T7HJLIt3I8nlm3hbc3y4754Fcp+z98BtN+EWhfbdTb7TrMyl5p3HyR57Kp9gOev4cV5n+1l401OCWPR7W+tULH5oY7gBnQrlWYHHfPAz2Nejm7jVbw8f4lV6d1HuzHCT/tHG06Cl+7grvtfU5u88OfDa/wBRuL6TUL/fcSNK2b1Scscnq2e/eivkKS61Lzn3PLncc8mivcp8M1FFL2zPdeLpJ7M+hfhYTc2E32kmbZYybfM+bbgNjGa+xvA00w1bRLYSuIWtFLRBjtJ8tTyOnXmiivnIf8jKn6s+azX/AHCJ22tEjTrvBP8AD/6EBX5u/tPXFw/xOcvPIxEMBBLE4yDmiivQl/yVE/8ACc+Rfwp+h4ok0xjUmVySOpY0UUV+kLYt7n//2Q==" alt="">Talents</button>
+  <button type="button" data-go="level"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD608HS+H7DwVaabokENnYRRiGGFF+VO5zzknqSSckkk81zN2be88U2dtfLcQRzyPbQSLkq6MCuMjBGCTg9s/TPmvw/8Z3Vn4dtrhImubYj/SLctgt33A44P6etet2GqWMMdreJcC4s0zOkc33gjfMCQeA2WY5A6AcjmuvNIvDT5IPc+Q4bxSzmlL20bqL+aaZx2n+BJ9U0uw137Ekl7KcXIYHBYZUt/wACxn8a+bP2jPCl3p+piW4sPLO7IcfdzxX6F2LWV/pcd1aRkRuuVyMEivnX9qA6FeeBntmWM344UD73TitcJiajp+yb2HXySGDxbxFHS7vY/O9Na8RW8a28N6FjjGxV29AOAOtFNm0i6+0yZBB3Hj8aK8qVWtd6n0Sr6H178DvFmj3Ph+3tLlo2lXI2FQep985/KvedWv8AQtSgjgurRbe6XYIrns0ajI4BAYbsAq31Ffn98Ntfl0vVYAJNq7s4FfY+mGDxD4Yt72O8WGeLDrI/Kr9QOcV7vIsXS/vI+JhjJcO5pG0P3VR2fkeweB/E8VxfQadMTLcyoX+xx8CJx1Lfhnn8hXjvx9jXRvF0WqXsKSW5BykfI69/xrU8RN4s8O6E/iLQ40jv7eBpkkjkRoXAUbmDHHDKDjJ5OOK+dvE3xji8aeFLqDWrq5n1lZ2IleMRo8JBGMddwb2HH68+XqMq/sr6n2eeqTwrqU1ro/kYM/iPw/JdyyfY8bnJxt96K8rluD574TjcaK2ll8rs8qNSVloZugMyXsIQlcSkcccZ6V9j+BJZR8LtUxI4/wBFkHB/6ZtRRWOD+J/M5uJ9o+v6nsuuqr+CdOgdQ0UggLxkZVv9HVuR3+bn681+bHiSWRfiNqqLI4Vbq4VVB4A3NwKKK4cD/vHzPrf+YWH+Ekghha2jZokJKgklRzxRRRXqPc85H//Z" alt="">Level</button>
+  <button type="button" data-go="quests"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6k1PQtJ1PQ/slvDa+VFbAQLbhTC8QXKFMcbcAYHYYr4v+OvhcTWN8YIpEeO3kYDGN21Cf5gVB8HvjXr3hiSLTtb1W8bSXKm3lM29IXGSPLPQDGcp6cjJFfS3iXwhY/FDwFd654fEckssL28ioDhXKgt7EYI7d69zLsRTdN0paJnhZlhJ0qyqwWiPy5lsG+1+VJGQ5IB56ZOM1RuY1jMZBYZTpnkfWvqS9/Zn8Val4mvLn+zpkt41ISNAAz8jcef4du7pz2ryfx/8ADa88GeJ0sbplluJV3eRyDFxnBz39qitlsmm46nRQzGE7Rb1OKi1nWIoEij1bUVRFCqqz4AA7AYopZLWdZWUw8gkdaK4PqUjt+sLufUXxX+CGtfD3UNQv9HSSbw/CY5I2dd6TO/OMD0XJJzx6nipfg38c/EPhHXotOuHvr6wUbIdMihTAJbOU+YFRjqADu4HHBr174g/G/wAY6noF74bt/hTZfZJIDC32u5lnwhGARtjXpzwD+NfI1xNf6deyx3nhxGDnfGqyE7B6fOD+teXWxVObTg7M+kjkOPhBe3hddLWZ+gMX7Q3w8uDZNcziOW7lW3RTEUmhl6uXQ9FQdXUsPmAGTkDj/GHwK8HeP/EDarpmpi7v/mlZCdrOSe/Q468+pH0r49sdG8UeJdRtpbDSoNKbYU82MBvPbcTkgcA4OOB25yea9h8L+Efjf4dLjTbu0mtyQQjyLFsweoAJAPvXXhc3nSlZP9Tkx/BUqkI1ZWg/NpfqMu/2YdSfUJ2Xw9gGRiBv96K9lTx38cljVToMZIGMi/g/+NUV6Lzv+7+B43+q+LWnOv8AwKP+Y7wbc3F38KtEuLueWeaTSoXeSVizOxQZJJ5JPrXhaQQTeJrvzoY5MXPG9Qccmiivk8Z/GifpuQ/7vU+R9AeG7OzFjb4tYB8wP3B/dFbHj+0tBolxILWEOOjbBkfjRRXXQ+OB87n3xnxP4j13W4PGWrQQaxfxRR3syIiXDqqgOQAADwKKKK9I8tH/2Q==" alt="">Quests</button>
+  <button type="button" data-go="gear"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAiACIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDyX9m/wVoet6L4m8T+KdMuL5fs7W1nIkbOftb/AHCWXlctj5jjngHJr6l1T4U/CHwpoVxreseH5dfvIIcTNeTvKHkwMokYwpG44GR34ryn4Hq2j/ArRLBLUquoagl3NIZQAwgDyKoUZJ+fYSTx90fTZ+IfjaVr+y0wT/MD9skVT02nEYPr8wLH/dFb5hP2mJkltGy08iMJdU7vqc18T/h74NNjFcaJZWFpraqst0lmFjtrts5ICqCEweQRjOMHPWvEdc+GQ1yGSfRYUtmBI8qU42sMbuRnAy3Q8cjGc4HpGr65K0Et5M8kvO5gvLuTwAPXJIH40zxpd6jpWhaP4Fea1RbaIalffZgN3mEFjvfqTkkAADAEfXtOExU6FaNOK5lLRpm1Wmp0227W1Pmo3PiqxY2Q1DUYxB+62LLIAu3jA+b2oqxe+IZrjU7i48xB5krP1Pck+tFfQ/UMN3PM9tUPqzQ5rjS/AXg1W1CMwNpU8iW6IFaNg0QZic5JbOOcABBjua881LxGdV8QXeqFiUY7Yic48pRhefcDP4mt8bdU/Zr07VtF0z/TdKX+zr2eN0UzJcYjQ4HzFgYwPQZ69ccba2FnpkLtr0m4o+yO2jK7ImVwG3DBEmBkDBC55ywGK+YxE40akr73Z6OGg6lOLW1jobKc2+kjxLqjT28KLu0+EqoeeRgyrKAeQM79pxkFSw6Ka898f+JJ7PS5/tdyZda1TEtyzH5kTsp9zgcemPSur1bWYLCX+2taiT7Uo32emM3yxEjIkmI6jODtxk+wxXguv6vJrevT39wxYuxOcYrvwmEqYSn9arq0pK0V2v1MKlWNeXsYfCt2Z2855I/Kik8wL8u4ccdKKalTLsux6jo93dW3gu9tre5mhgkO54o3Kq5UnaSBwSMnHpmoNKublg8jXEpdHUqxc5Xr0NFFcGI/3lei/Q0pf7q/VnPeIbm5mmLTXEshadyxdyc/MetcqveiivXzb+MvQ4cJ8B0tpBA2nwM0MZJjUklRzxRRRXhHSf/Z" alt="">Gear</button>
+</nav>
+
+<main id="main">
+
+<section class="view" data-v="home" aria-label="Overview">
+  <div class="hero" id="hero">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050c"/><stop offset=".45" stop-color="#0a1c22"/><stop offset=".78" stop-color="#1b3a2c"/><stop offset="1" stop-color="#0d1c14"/></linearGradient>
+          <radialGradient id="hMoon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eaf6c8" stop-opacity=".55"/><stop offset=".35" stop-color="#b9d98a" stop-opacity=".18"/><stop offset="1" stop-color="#b9d98a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hCons" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd36b" stop-opacity=".7"/><stop offset=".7" stop-color="#ff9a2a" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hBloom" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="hBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6" stop-opacity="0"/><stop offset=".35" stop-color="#ffe7a0" stop-opacity=".16"/><stop offset="1" stop-color="#ffd36b" stop-opacity=".42"/></linearGradient>
+          <linearGradient id="hArmor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f2c"/><stop offset=".7" stop-color="#0c0f18"/><stop offset="1" stop-color="#3a2a10"/></linearGradient>
+          <linearGradient id="hShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4b86"/><stop offset=".6" stop-color="#12234a"/><stop offset="1" stop-color="#5a4214"/></linearGradient>
+          <linearGradient id="hCape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d12"/><stop offset="1" stop-color="#14060a"/></linearGradient>
+          <linearGradient id="hGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#132a1e"/><stop offset="1" stop-color="#050a07"/></linearGradient>
+          <filter id="hGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="hSoft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+          <filter id="hRim" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <symbol id="hGhoul" viewBox="0 0 60 84"><path d="M30 4c9 0 14 7 12 15l-2 5c9 4 15 13 17 24l-6 3-7-11 2 40h-9l-5-23-5 23h-9l3-40-7 11-6-3c2-11 8-20 17-24l-2-5c-2-8 3-15 12-15z"/></symbol>
+          <symbol id="hTree" viewBox="0 0 160 220"><path d="M78 220c2-30 0-60-6-86-14 4-30-4-44-18l4-3c12 10 26 16 38 13-4-14-12-24-24-32l3-4c12 8 20 18 25 30 2-24-4-46-16-66l5-2c12 18 18 40 17 64 8-20 22-34 40-44l3 4c-18 10-30 24-36 42 14-6 30-6 44 0l-2 5c-16-6-30-4-42 4 2 30 6 60 4 93z"/></symbol>
+        </defs>
+
+        <g class="lyr" data-d="2">
+          <rect x="-60" y="-40" width="1320" height="600" fill="url(#hSky)"/>
+          <g fill="#fff" class="stars"><circle cx="80" cy="50" r="1.1"/><circle cx="170" cy="120" r=".8"/><circle cx="260" cy="40" r="1.3"/><circle cx="340" cy="96" r=".7"/><circle cx="430" cy="30" r="1"/><circle cx="520" cy="80" r=".8"/><circle cx="610" cy="22" r="1.2"/><circle cx="700" cy="66" r=".7"/><circle cx="1060" cy="40" r="1"/><circle cx="1130" cy="120" r=".8"/><circle cx="1180" cy="60" r="1.2"/><circle cx="40" cy="160" r=".7"/><circle cx="780" cy="30" r=".9"/></g>
+          <circle cx="640" cy="96" r="170" fill="url(#hMoon)"/>
+          <circle cx="640" cy="96" r="36" fill="#e9f3cf"/><circle cx="630" cy="88" r="7" fill="#d3e0b4" opacity=".6"/><circle cx="652" cy="106" r="4" fill="#d3e0b4" opacity=".5"/>
+          <g class="clouds" fill="#0c1a1c" opacity=".85" filter="url(#hSoft)"><ellipse cx="880" cy="150" rx="160" ry="18"/><ellipse cx="300" cy="110" rx="200" ry="16"/><ellipse cx="1100" cy="90" rx="120" ry="12"/></g>
+        </g>
+
+        <g class="lyr" data-d="5">
+          <path d="M-60 330 60 290l70 14 80-40 60 18 70-30 90 30 60-12 80 26 70-36 110 34 80-18 90 22 60-10 110 30v300H-60z" fill="#0b1d1a"/>
+          <g fill="#08130f">
+            <rect x="140" y="214" width="16" height="90"/><path d="M134 214l14-34 14 34z"/><rect x="164" y="244" width="12" height="60"/><path d="M160 244l10-22 10 22z"/>
+            <rect x="196" y="226" width="40" height="80"/><path d="M196 226h40l-6-14-8 8-6-10-8 8-6-6z"/>
+            <rect x="1010" y="236" width="14" height="80"/><path d="M1004 236l13-30 13 30z"/><rect x="1032" y="262" width="34" height="60"/>
+          </g>
+        </g>
+
+        <g class="lyr" data-d="9">
+          <path d="M-60 372c120-26 240-30 360-18s200 10 300-6 220-12 320 4 180 10 280-6v190H-60z" fill="#0d1f17"/>
+          <g fill="#060d0a">
+            <use href="#hTree" x="20" y="150" width="200" height="270"/>
+            <use href="#hTree" x="1030" y="170" width="180" height="250" transform="translate(2240 0) scale(-1 1)"/>
+            <path d="M330 372V262l22-30 22 30v110h-14v-60a8 8 0 0 0-16 0v60z"/><rect x="306" y="300" width="20" height="72"/><path d="M302 300l14-20 14 20z"/>
+          </g>
+        </g>
+
+        <g class="fog" opacity=".55" filter="url(#hSoft)"><ellipse cx="200" cy="390" rx="320" ry="26" fill="#3f6b55"/><ellipse cx="1050" cy="398" rx="300" ry="24" fill="#3f6b55"/></g>
+
+        <g class="lyr" data-d="14">
+          <path d="M-60 410c160-14 340-16 560-10s420 6 760-4v190H-60z" fill="url(#hGround)"/>
+          <polygon class="beam" points="846,-20 914,-20 1060,440 700,440" fill="url(#hBeam)"/>
+          <ellipse cx="880" cy="430" rx="360" ry="80" fill="url(#hBloom)"/>
+          <ellipse class="consPulse" cx="880" cy="430" rx="270" ry="54" fill="url(#hCons)"/>
+          <g fill="none" stroke="#ffe08a" stroke-linecap="round">
+            <ellipse class="ringA" cx="880" cy="430" rx="256" ry="50" stroke-width="2.4" stroke-dasharray="2 14" opacity=".95"/>
+            <ellipse class="ringB" cx="880" cy="430" rx="222" ry="42" stroke-width="1.4" stroke-dasharray="26 10 4 10" opacity=".75"/>
+            <ellipse cx="880" cy="430" rx="272" ry="55" stroke-width="1" opacity=".5"/>
+          </g>
+          <g class="outside" fill="#071009" opacity=".75"><use href="#hGhoul" x="470" y="372" width="40" height="56"/><use href="#hGhoul" x="520" y="384" width="36" height="50"/><use href="#hGhoul" x="1150" y="376" width="38" height="54"/></g>
+          <g fill="#a7e07a" class="eyes" opacity=".85"><circle cx="484" cy="382" r="1.5"/><circle cx="494" cy="382" r="1.5"/><circle cx="533" cy="393" r="1.3"/><circle cx="542" cy="393" r="1.3"/><circle cx="1164" cy="386" r="1.5"/><circle cx="1174" cy="386" r="1.5"/></g>
+          <g fill="#120b04" stroke="#ffcf5c" stroke-width="1.6" filter="url(#hRim)">
+            <use href="#hGhoul" x="628" y="372" width="50" height="70"/>
+            <use href="#hGhoul" x="692" y="392" width="54" height="76"/>
+            <use href="#hGhoul" x="1016" y="392" width="54" height="76"/>
+            <use href="#hGhoul" x="1082" y="372" width="50" height="70"/>
+          </g>
+          <g fill="#a7e07a"><circle cx="648" cy="384" r="1.6"/><circle cx="658" cy="384" r="1.6"/><circle cx="714" cy="405" r="1.7"/><circle cx="725" cy="405" r="1.7"/><circle cx="1037" cy="405" r="1.7"/><circle cx="1048" cy="405" r="1.7"/><circle cx="1102" cy="384" r="1.6"/><circle cx="1112" cy="384" r="1.6"/></g>
+          <g fill="#ffd36b" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="22" text-anchor="middle" class="nums"><text x="653" y="364">1</text><text x="719" y="384">2</text><text x="1043" y="384">3</text><text x="1107" y="364">4</text></g>
+        </g>
+
+        <g class="lyr old3d" data-d="22">
+          <g transform="translate(880 72) scale(.82)">
+            <g filter="url(#hGlow)" opacity=".75" fill="#ffc24d">
+              <path d="M-64 250C-104 330-119 430-144 540H141C116 430 101 330 61 250z"/><circle cy="196" r="28"/><ellipse cx="-44" cy="244" rx="30" ry="22"/><ellipse cx="44" cy="244" rx="30" ry="22"/>
+            </g>
+            <g class="cape"><path d="M-64 250C-104 330-119 430-144 540H141C116 430 101 330 61 250z" fill="url(#hCape)" stroke="#ffcf5c" stroke-width="1.8" filter="url(#hRim)"/>
+              <path d="M-24 290c-10 90-20 170-30 250M21 290c10 90 20 170 35 250M-2 300c-2 100 0 170 2 240" stroke="#000" stroke-opacity=".45" stroke-width="5" fill="none"/></g>
+            <g fill="#0a0c14" stroke="#ffcf5c" stroke-width="1.6" filter="url(#hRim)">
+              <path d="M-58 258-84 360l18 6 24-100z"/>
+              <path d="M44 236 68 178l24 8-20 62z"/><path d="M70 182 90 126l22 10-20 54z"/><circle cx="81" cy="184" r="11"/>
+              <ellipse cy="236" rx="28" ry="10"/>
+              <path d="M-20 190c0-25 40-25 40 0l2 32c-10 10-34 10-44 0z"/>
+              <path d="M-64 262c-12-32 10-48 48-40l6 32c-18 12-38 14-54 8z"/><path d="M64 262c12-32-10-48-48-40l-6 32c18 12 38 14 54 8z"/>
+              <circle cx="100" cy="132" r="12"/>
+            </g>
+            <path d="M0 170v30" stroke="#ffd36b" stroke-width="2.4"/><path d="M-12 206h24" stroke="#fff3c4" stroke-opacity=".5" stroke-width="2"/>
+            <path d="M-60 248c12-8 30-10 46-8M60 248c-12-8-30-10-46-8" stroke="#ffcf5c" stroke-opacity=".6" fill="none" stroke-width="1.2"/>
+            <g class="hammer">
+              <path d="M110 222 88 14" stroke="#2a1d0c" stroke-width="9" stroke-linecap="round"/><path d="M110 222 88 14" stroke="#ffcf5c" stroke-width="1.4" stroke-opacity=".7"/>
+              <circle cx="86" cy="4" r="120" fill="url(#hBloom)" class="hamGlow"/>
+              
+              <g transform="translate(86 4) rotate(-8)"><rect x="-40" y="-21" width="80" height="42" rx="6" fill="#1b2130" stroke="#ffe39a" stroke-width="2.4"/><rect x="-8" y="-21" width="16" height="42" fill="#c99a38"/><path d="M-40-8h80M-40 8h80" stroke="#ffe39a" stroke-opacity=".4"/></g>
+            </g>
+            <g transform="translate(-104 372) rotate(-14) scale(1.25)">
+              <path d="M0-44 42-30v40C42 50 22 76 0 92-22 76-42 50-42 10v-40z" fill="url(#hShield)" stroke="#ffd36b" stroke-width="3.4"/>
+              <path d="M0-24v84M-24 4h48" stroke="#ffd36b" stroke-width="6.5" stroke-linecap="round"/>
+              <circle cy="4" r="9" fill="#ffd36b"/><circle cy="4" r="3.6" fill="#fff6d6"/>
+              <circle cy="4" r="60" fill="url(#hBloom)" class="shGlow"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="fog front" opacity=".35" filter="url(#hSoft)"><ellipse cx="600" cy="500" rx="700" ry="30" fill="#2b4a3a"/></g>
+      </svg>
+      <canvas id="motes"></canvas>
+      <div class="scrim"></div>
+    </div>
+    <div class="htxt">
+      <div class="kick">WoW Forever · Undead · Horde · 1–60</div>
+      <h1>Paladin <span>to 60</span></h1>
+      <p id="hLede"></p>
+      <div class="tags" id="hTags"></div>
+      <div class="cta"><button type="button" data-go="play">Start playing <span aria-hidden="true">→</span></button><button type="button" data-go="level">Where am I?</button><button type="button" data-go="gear">Twink kit</button></div>
+    </div>
+  </div>
+  <div class="grid3" id="hCards"></div>
+</section>
+
+<section class="view" data-v="play" aria-label="Play">
+  <div class="vh"><div><span class="num" id="pNum"></span><h2 id="pTitle"></h2><p id="pLede"></p></div>
+    <div class="seg" id="sit" role="group" aria-label="Situation"></div></div>
+  <div class="cock">
+    <div class="panel" id="fight"></div>
+    <aside class="side">
+      <div class="panel"><span class="k">Where you are</span><div class="stl" id="status"></div></div>
+      <div class="panel"><span class="k">This build</span><dl class="glance" id="glance"></dl><div class="ktal" id="ktal"></div></div>
+      <div class="panel"><span class="k">Why pulls stop at four</span>
+        <div class="fig4" aria-label="Consecration hits the first four enemies hard and the rest lightly"><svg viewBox="0 0 400 200"><ellipse cx="200" cy="112" rx="150" ry="56" fill="#3a2a08" opacity=".55"/><ellipse cx="200" cy="112" rx="150" ry="56" fill="none" stroke="#ffd36b" stroke-width="2" stroke-dasharray="7 6"/><g fill="#ffd36b"><circle cx="120" cy="104" r="15"/><circle cx="170" cy="132" r="15"/><circle cx="230" cy="132" r="15"/><circle cx="280" cy="104" r="15"/></g><g fill="#1a1200" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="16" text-anchor="middle"><text x="120" y="110">1</text><text x="170" y="138">2</text><text x="230" y="138">3</text><text x="280" y="110">4</text></g><g fill="#5b6b80"><circle cx="200" cy="84" r="12"/><circle cx="322" cy="136" r="12"/><circle cx="78" cy="136" r="12"/></g><text x="200" y="26" fill="#ffd36b" font-family="Barlow,sans-serif" font-size="16" font-weight="600" text-anchor="middle">First 4 in: full damage</text><text x="200" y="190" fill="#9a95c4" font-family="Barlow,sans-serif" font-size="15" text-anchor="middle">Everyone else: very low damage</text></svg></div>
+        <span style="font-size:13px;color:var(--muted)">Blizzard capped <b class="spl" data-sp="Consecration" tabindex="0" style="color:var(--fg)">Consecration</b> at four real targets. Wowhead's tank writer found cleave farming rarely worth it after the nerf.</span></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" data-v="talents" aria-label="Talents">
+  <div class="vh"><div><span class="num">TALENTS · <span id="tLvl"></span></span><h2 id="tTitle"></h2><p>Set your level at the top. Green is spent, gold is maxed, orange is your next point. Hover or tap any talent.</p></div></div>
+  <div class="tt-bar" id="tbar"></div>
+  <div class="trees" id="trees"></div>
+  <div class="tinfo" id="tinfo" aria-live="polite"></div>
+  <div class="panel"><span class="k">Point by point · click a level to jump</span><div class="tl" id="tl"></div></div>
+</section>
+
+<section class="view" data-v="level" aria-label="Level plan">
+  <div class="vh"><div><span class="num">LEVEL PLAN</span><h2>Where am I?</h2><p>Drag to your level. The cards, talents and Play view all follow it.</p></div></div>
+  <div class="panel">
+    <div class="lvrow"><span class="lvbig" id="lvBig">10</span>
+      <div class="slider"><label for="lvl" class="k2">Your level</label><input id="lvl" type="range" min="1" max="60" value="10"><div class="ticks"><span>1</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div></div></div>
+    <div class="grid3" id="cards"></div>
+    <div id="nextTxt" style="font-size:14px;color:var(--muted)"></div>
+  </div>
+  <div class="cols2">
+    <div class="panel"><span class="k">Route · level bands, not a script</span><div class="route" id="route"></div>
+      <a href="https://www.wowhead.com/forever/world-map" style="font-size:13px">Open the WoW Forever world map on Wowhead ↗</a></div>
+    <div class="panel"><span class="k">Ding checklist <span id="prog" style="color:var(--gold)"></span></span><div class="check" id="check"></div></div>
+  </div>
+</section>
+
+<section class="view" data-v="quests" aria-label="Class quests">
+  <div class="vh"><div><span class="num">CLASS QUESTS · FORSAKEN PALADIN</span><h2>Bandarion Keep</h2><p>Your class hub is in the <b>Whispering Wood</b>, west of Deathknell in Tirisfal Glades. Most class quests start with <b>Danitha Morr</b> upstairs in the keep.</p></div></div>
+  <div class="grid3" id="qcards"></div>
+  <div class="panel"><span class="k">Chain details</span><div class="tbl"><table><thead><tr><th>Lv</th><th>Quest</th><th>Start</th><th>Reward</th></tr></thead><tbody id="qtable"></tbody></table></div></div>
+  <div class="note warn"><b>Discord pin (16 Nov):</b> the level-50 Undead paladin quest isn't in the game yet. The level-55 version at Bandarion Keep (The Reliquary of Tyr) can be picked up at 50 and gives a two-handed sword for Retribution.</div>
+</section>
+
+<section class="view" data-v="gear" aria-label="Gear and professions">
+  <div class="vh"><div><span class="num">GEAR · PROFESSIONS · CAMP</span><h2 id="gTitle"></h2><p id="gLede"></p></div></div>
+  <div class="cols3">
+    <div class="panel"><span class="k">What to look for</span><div class="chain" id="gchain"></div><ul class="tight" id="grules"></ul></div>
+    <div class="panel"><span class="k">Weapon path</span><div class="tbl"><table><thead><tr><th>Lv</th><th>Weapon</th><th>From</th></tr></thead><tbody id="gweap"></tbody></table></div></div>
+    <div class="panel"><span class="k">Professions</span><ul class="tight">
+      <li><b>Blacksmithing + Mining.</b> Blacksmithing is the only reliable early source of plate and mail with Spell Power. Mining feeds it and sells; Forever has far more nodes and you can smelt 1–300.</li>
+      <li><b>Mining for Dummies:</b> each starting zone has a quest that teaches Mining without a city trip. Do it before you leave Tirisfal.</li>
+      <li><b>Cooking:</b> every food buff gives <b>+5% kill XP</b>. Keep one up.</li>
+      <li><b>First Aid:</b> bandages save mana, and you can bandage inside Divine Shield.</li></ul></div>
+  </div>
+  <div class="panel" id="twink"><span class="k">Twink kit · Blacksmithing 150</span>
+    <div class="tbl"><table><thead><tr><th>Lv</th><th>Craft</th><th>Slot</th><th>Stats</th><th>Plans</th><th>Mats</th></tr></thead><tbody id="ctable"></tbody></table></div>
+    <ul class="tight">
+      <li><b>Bind on Pickup:</b> the Crusader's and Veteran's pieces only work if this character is the blacksmith. BoE pieces (Heavy Bronze Mace, Bronze Warhammer) can come from your main.</li>
+      <li><b>Gor'mak</b> sells the plans at the Durotar Supply and Logistics camp just outside the Crossroads (Barrens 49.8, 29.6). Each costs <b>30 Merchant's Favor</b>, and some may need reputation with the camp. <span class="unv">CHECK IN GAME</span></li>
+      <li><b>Merchant's Favor:</b> fill <b>Waylaid Crates</b> (they drop from mobs from level 10, or buy them on the AH) and hand them to <b>Dokimi</b> at the same camp. Your first crate also gives a Shipping Label quest: 50 Favor.</li>
+      <li><b>Crusader's</b> (Str, Stamina, most Spell Power) suits questing. <b>Protector's</b> swaps Str and some Spell Power for Defense: better if you tank dungeons a lot.</li>
+    </ul></div>
+  <div class="cols3">
+    <div class="panel"><span class="k">Camp buffs</span><ul class="tight">
+      <li><b>Sharpening Wheel</b> (Blacksmithing): Strength.</li><li><b>Lodestone</b> (Mining): melee Attack Power.</li><li><b>Camp Chair</b> (Skinning): +2% crit. Consecration can crit.</li><li><b>Camp Tent</b> (Leatherworking): rested XP, worth it from about 22.</li></ul>
+      <span style="font-size:13.5px;color:var(--muted)">Blessings replace the matching camp buff: <b style="color:var(--fg)">Might</b> overrides the Lodestone, <b style="color:var(--fg)">Kings</b> the Fish Bowl, <b style="color:var(--fg)">Wisdom</b> the Mana Well. Check the camp first, then pick the other Blessing.</span></div>
+    <div class="panel"><span class="k">Undead perks</span><ul class="tight">
+      <li><b>Will of the Forsaken:</b> breaks Charm, Fear and Sleep. Fear is how most pulls go wrong.</li>
+      <li><b>Cannibalize:</b> heal off corpses between pulls.</li>
+      <li><b>Touch of the Grave:</b> spells and attacks sometimes hit for extra and heal you the same.</li></ul></div>
+    <div class="panel"><span class="k">Consumables by level (Wowhead)</span><ul class="tight">
+      <li><b>1–19:</b> Smoked Sagefish, Minor Healing Potion, Minor Wizard Oil or Rough Sharpening Stone.</li>
+      <li><b>20–39:</b> Briny Seafood Stew or Nightfin Soup, Lesser Wizard Oil, Enchant Weapon – Recovery.</li>
+      <li><b>40–60:</b> Baked Salmon, Brilliant Wizard Oil, Major Healing Potion, Mageblood Elixir.</li></ul></div>
+  </div>
+  <footer class="foot">Built 20 Nov 2026. Sources: Paladin Forever and Classic Discord (#wf-tank pins, 12–19 Nov), <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/tank-leveling-tips">Wowhead Prot levelling (Riyani, 6 Nov)</a>, <a href="https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide">Mobalytics Paladin levelling (yumytv, 12 Nov)</a>, <a href="https://worldofwarcraft.blizzard.com/news/24302099">Blizzard Paladin deep dive</a>, Wowhead Forever talent calculator, tooltips and quest data. Lines marked <span class="unv">OUR PICK</span> are our own choices. Route bands are not tested in game.</footer>
+</section>
+
+</main>
+
+<aside class="ask" id="ask" hidden aria-label="Ask Claude">
+  <div class="askh"><span style="display:flex;flex-direction:column"><span class="t">Ask Claude</span><span class="s" id="askCtx"></span></span><button type="button" id="askClose" aria-label="Close">✕</button></div>
+  <div class="askl" id="askLog" aria-live="polite"></div>
+  <div class="askf"><textarea id="askIn" rows="1" placeholder="Ask about pulls, talents, quests…"></textarea><button type="button" id="micBtn" aria-label="Speak" aria-pressed="false" hidden>🎙</button><button type="button" class="send" id="askGo" aria-label="Send">➤</button></div>
+  <div class="asknote">Claude answers from this guide, your build and your level. Nothing is saved.</div>
+</aside>
+</div>
+
+<div class="pal" id="pal" hidden><div class="palb" role="dialog" aria-label="Search"><input id="palIn" placeholder="Search spells, talents, quests, sections…" autocomplete="off"><div class="palr" id="palR" role="listbox"></div></div></div>
+<div class="wtip" id="tip" role="tooltip" hidden></div>
+
+<script>%HERO3D%</script>
+<script>
+{
+const ICONS=%ICONS%;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC=n=>ICONS[n]||'';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(_){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const BOOK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#1a1830"/><path d="M11 9h15a3 3 0 0 1 3 3v19H14a3 3 0 0 1-3-3z" fill="#c9b88a"/></svg>');
+
+/* ===== spells (Wowhead Forever tooltips, rank 1 unless noted) ===== */
+const SP={
+ "Seal of Fury":[1311649,"spell_holy_retributionaura","Level 10 · 30 sec","Melee attacks deal extra Holy damage. With a shield equipped, each hit also gives an absorb shield of 50% of that Holy damage. Judging it deals Holy damage and taunts the target for 3 sec."],
+ "Seal of Righteousness":[20154,"ability_thunderbolt","Level 1 · 30 sec","Each melee attack deals extra Holy damage. Slower weapons deal more per swing."],
+ "Seal of Command":[20375,"ability_warrior_innerrage","Ret talent · 30 sec","Chance on hit to deal extra Holy damage equal to 70% of weapon damage."],
+ "Seal of Wisdom":[20166,"spell_holy_righteousnessaura","Level 38 · 30 sec","Melee attacks can restore mana. Its Judgement lets attacks on the target restore mana."],
+ "Judgement":[20271,"spell_holy_righteousfury","Level 4 · 10 sec cooldown","Unleashes your active Seal on an enemy. Does not consume the Seal. Off the global cooldown."],
+ "Holy Strike":[679,"classicon_paladin","Level 6 · 10 sec cooldown","An instant strike for 25% weapon damage plus extra Holy damage (rank 1: 11 to 14)."],
+ "Consecration":[26573,"spell_holy_innerfire","Level 20 · 8 sec cooldown","Rank 1: 16 Holy damage over 8 sec to enemies in the area. The first 4 enemies to enter take an extra 32."],
+ "Righteous Fury":[25780,"spell_holy_sealoffury","Level 10 · 30 min","All threat +33%, and threat from Holy attacks a further +90%."],
+ "Retribution Aura":[7294,"spell_holy_auraoflight","Level 16","Holy damage to anything that hits a party member within 30 yards (rank 1: 5)."],
+ "Devotion Aura":[465,"spell_holy_devotionaura","Level 1","Bonus armour for party members within 30 yards."],
+ "Blessing of Kings":[20217,"spell_magic_magearmor","Level 20 · 1 hour","Total stats +10%. Baseline in Forever."],
+ "Blessing of Might":[19740,"spell_holy_fistofjustice","Level 4 · 1 hour","Increases melee attack power."],
+ "Exorcism":[879,"spell_holy_excorcism_02","Level 20 · 15 sec cooldown","Holy damage to an Undead or Demon target, from 30 yards."],
+ "Hammer of Wrath":[24275,"ability_thunderclap","Level 44 · 6 sec cooldown","Hurls a hammer for Holy damage. Only on enemies at 20% health or less."],
+ "Hammer of Justice":[853,"spell_holy_sealofmight","Level 8 · 1 min cooldown","Stuns the target for 3 sec."],
+ "Lay on Hands":[633,"spell_holy_layonhands","Level 10 · 20 min cooldown","Heals a friendly target for your maximum health. Drains your remaining mana."],
+ "Divine Shield":[642,"spell_holy_divineintervention","Level 34 · 5 min cooldown","Immune to all damage for 10 sec, but you deal 50% less damage. Applies Forbearance for 1 min."],
+ "Holy Light":[635,"spell_holy_holybolt","Level 1 · 2.5 sec cast","Heals a friendly target."],
+ "Flash of Light":[19750,"spell_holy_flashheal","Level 20 · 1.5 sec cast","Quick heal on a friendly target."],
+ "Voice of Truth":[1310897,"inv_misc_horn_03","Level 20 · 3 min cooldown","Immune to Silence and Interrupt effects for 6 sec."],
+ "Redemption":[7328,"spell_holy_resurrection","Level 12 · class quest","Brings a dead ally back to life."],
+ "Summon Warhorse":[1279399,"spell_nature_swiftness","Level 40 · class quest","Your free class mount."]
+};
+const SPI=n=>{const s=SP[n];if(s)return IC(s[1]);const t=findT(n)[1];return t?IC(t[5]):''};
+
+/* ===== talent trees (Wowhead Forever, max-rank text) ===== */
+const TREES={
+ h:{name:"Holy",t:[
+ ["Spiritual Focus",1,2,5,"Flash of Light, Holy Light and Light's Vigil have a 70% chance not to lose cast time when you take damage.","spell_arcane_blink",20205],
+ ["Divine Strength",1,3,5,"Increases your Strength by 10%.","ability_golemthunderclap",20262],
+ ["Healing Light",2,1,3,"Holy Light, Flash of Light and Holy Shock heal 12% more.","spell_holy_holybolt",20237],
+ ["Reverence",2,2,2,"Allows 30% of your mana regeneration to continue while casting.","spell_holy_divineillumination",1310899],
+ ["Improved Seals",2,3,5,"Increases the damage done by your Seals and Judgements by 15%.","ability_thunderbolt",20224],
+ ["Purifying Power",2,4,2,"Cleanse and Purify cost 20% less; Exorcism and Holy Wrath cooldowns 33% shorter.","spell_holy_purifyingpower",429144],
+ ["Divine Favor",3,1,1,"Your next Flash of Light, Holy Light or Holy Shock is a guaranteed critical.","spell_holy_heal",20216],
+ ["Illumination",3,2,5,"Critical heals return 50% of the spell's base mana cost.","spell_holy_greaterheal",20210,"Reverence"],
+ ["Holy Conduit",3,3,2,"Consecration, Holy Wrath, Exorcism and Hammer of Wrath cost 40% less mana.","spell_holy_devineaegis",1237268],
+ ["Divine Precision",4,1,2,"Holy spells +8% hit; Silence effects 20% shorter.","spell_holy_mindsooth",1310904],
+ ["Infusion of Light",4,2,2,"Holy Shock and Flash of Light crits make your next Holy Light 1.0 sec faster.","ability_paladin_infusionoflight",426065],
+ ["Oath of Light",4,3,1,"Swear an Oath on an ally for 5 min, increasing your healing on them.","spell_holy_greaterblessingoflight",1328548],
+ ["Consecrated Ground",5,1,2,"Your Holy spells deal 10% more damage to the first 4 enemies that enter your Consecration.","spell_holy_innerfire",1310905],
+ ["Holy Shock",5,2,1,"Blasts an enemy with Holy damage or heals an ally.","spell_holy_searinglight",1311606],
+ ["Boundless Light",5,3,2,"Holy Shock crit chance +30% on allies without your Oath of Light.","ability_paladin_sacredcleansing",1328550],
+ ["Holy Power",6,3,5,"Increases the critical healing bonus of your Holy spells by 50%.","spell_holy_power",5923],
+ ["Light's Vigil",7,2,1,"Your next Holy Shock on the target has no cooldown and also heals their party.","ability_paladin_judgementofthepure",1310911,"Holy Shock"]]},
+ p:{name:"Protection",t:[
+ ["Divine Intellect",1,2,5,"Increases your total Intellect by 10%.","spell_nature_sleep",20257],
+ ["Redoubt",1,3,5,"Damaging melee attacks against you have a 10% chance to increase your block chance by 30%. Lasts 10 sec or 5 blocks.","ability_defend",20127],
+ ["Precision",2,1,3,"Improves your chance to hit by 3%.","ability_rogue_ambush",20189],
+ ["Guardian's Favor",2,2,2,"Blessing of Protection cooldown 2 min shorter; Blessing of Freedom lasts 6 sec longer.","spell_holy_sealofprotection",20174],
+ ["Sacred Duty",2,4,2,"Divine Shield, Divine Protection and Templar's Bulwark cooldowns 60 sec shorter; Forbearance 10 sec shorter.","spell_holy_divineintervention",1224697],
+ ["Templar's Bulwark",3,1,1,"An absorb shield equal to 100% of your maximum health for 8 sec. Applies Forbearance for 1 min.","ability_paladin_shieldofthetemplar",1311015],
+ ["Improved Hammer of Justice",3,2,3,"Hammer of Justice cooldown 15 sec shorter.","spell_holy_sealofmight",20487],
+ ["Shield Specialization",3,3,2,"Shield absorbs 30% more, and blocks restore 4% of your maximum mana, once every 3 sec.","inv_shield_06",20150,"Redoubt"],
+ ["Toughness",3,4,5,"Increases your armour value from items by 10%.","spell_holy_devotion",20143],
+ ["Swift Judgement",4,1,1,"A second Judgement on its own cooldown. Use it to re-taunt.","ability_paladin_judgementred",1310994,"Templar's Bulwark"],
+ ["Improved Righteous Fury",4,2,3,"While Righteous Fury is active, all damage taken is reduced by 9%.","spell_holy_sealoffury",20468],
+ ["Anticipation",4,3,5,"Increases your Defense skill by 20.","spell_magic_lesserinvisibilty",20096],
+ ["Stoicism",5,1,2,"Stun and Charm effects on you are 20% shorter.","spell_holy_stoicism",1328546],
+ ["Holy Shield",5,2,1,"Block chance +30% for 10 sec; each block deals Holy damage with 20% extra threat. 4 charges.","spell_holy_blessingofprotection",20925],
+ ["Reckoning",5,3,5,"40% chance after a block, and 100% after a critical hit taken, to gain an extra attack. Stores up to 4.","spell_holy_blessingofstrength",20177],
+ ["Iron Creed",6,3,3,"Holy Strike threat +30%. With Righteous Fury on, Holy Strike also cuts damage taken by 6% for 6 sec.","spell_holy_improvedresistanceauras",1311034],
+ ["Shieldsworn",7,2,1,"Holy Strike cooldown 4 sec shorter. Holy Strike hits with your shield, triggering Holy Shield and Shield Specialization without using charges, and lets you block spells for 6 sec.","spell_holy_greaterblessingofsanctuary",1328544,"Holy Shield"]]},
+ r:{name:"Retribution",t:[
+ ["Deflection",1,2,5,"Increases your Parry chance by 5%.","ability_parry",20060],
+ ["Benediction",1,3,5,"All instant spells and abilities cost 10% less mana.","spell_frost_windwalkon",20101],
+ ["Improved Judgement",2,1,2,"Judgement cooldown 2 sec shorter.","spell_holy_righteousfury",25956],
+ ["Conviction",2,2,3,"Critical strike chance +6% with all spells and attacks.","spell_holy_retributionaura",20117],
+ ["Sanctified Judgement",2,3,3,"Judgement returns 60% of the judged Seal's mana cost.","ability_paladin_judgementblue",1311074],
+ ["Vindication",3,1,3,"Damaging melee attacks can lower the target's Attack Power for 30 sec.","spell_holy_vindication",9452],
+ ["Unyielding Faith",3,2,2,"Fear and Disorient effects on you are 30% shorter.","spell_holy_unyieldingfaith",9453],
+ ["Seal of Command",3,3,1,"A Seal that sometimes deals extra Holy damage equal to 70% of weapon damage.","ability_warrior_innerrage",20375],
+ ["Pursuit of Justice",3,4,2,"Movement and mounted speed +15%. Doesn't stack with other speed effects.","spell_holy_persuitofjustice",26022],
+ ["Eye for an Eye",4,1,2,"Critical strikes against you deal 10% of the damage back to the attacker.","spell_holy_eyeforaneye",9799],
+ ["Sacred Arbiter",4,2,1,"Holy Strike damage +20% and it refreshes your Judgement effects.","inv_sword_08",1311087],
+ ["Two-Handed Weapon Specialization",4,4,3,"Physical and Holy damage +6% and threat −20% with a two-handed weapon.","inv_hammer_04",20111],
+ ["Turn Evil",5,1,2,"Turn Undead is faster, has a shorter cooldown and also works on Demons.","spell_holy_turnundead",1328370],
+ ["Repentance",5,2,1,"Incapacitates a Humanoid for up to 6 sec. Damage wakes it.","spell_holy_prayerofhealing",20066],
+ ["Vengeance",5,3,3,"After a critical hit, Physical and Holy damage +3% for 30 sec. Stacks 5 times.","ability_racial_avatar",20049,"Seal of Command"],
+ ["Champion of the Light",6,3,5,"Spell damage up to 60% of your Intellect, and Hammer of Wrath 1.0 sec faster.","ability_paladin_enlightenedjudgements",1311084],
+ ["Unsealed Wrath",7,2,1,"Your melee attacks store copies of your Seal, released when you hit with a different Seal.","spell_holy_blessedresillience",1310735,"Repentance"]]}};
+const findT=nm=>{for(const k in TREES){const t=TREES[k].t.find(x=>x[0]===nm);if(t)return [k,t]}return [null,null]};
+
+/* ===== builds ===== */
+const META={
+ prot:{name:'Protection',short:'Prot',role:'3–4 mob pulls',split:'0/34/17',icon:'spell_holy_blessingofprotection',
+  title:'Shield up, gather four, consecrate',lede:'<b>Seal of Fury</b> and a shield make every hit a small absorb. Pull three or four, drop <b>Consecration</b>, and let blocks refill your mana.',
+  use:'Questing in 3–4 mob pulls, tanking dungeons',weapon:'One-hander + shield; Spell Power weapon from 30',seal:'Seal of Fury, always',aura:'Retribution Aura',bless:'Kings (Might early, Wisdom if starved)',
+  hl:'Protection, level 1 to 60. Shield up, <b>Seal of Fury</b> on, gather three or four mobs into <b>Consecration</b> and let blocks pay for your mana.',tags:[['Build 0/34/17 · Discord pin, 17 Nov',1],['Shieldsworn at {L40}'],['Blacksmithing + Mining'],['Spell Power from 30']],
+  key:['Redoubt','Shield Specialization',"Templar's Bulwark",'Holy Shield','Iron Creed','Shieldsworn','Pursuit of Justice'],
+  links:[['Discord pin · Shieldsworn at 40 ↗','https://foreverchanges.pro/talents/paladin?b=-4532013201001531-&o=lllllmmmnnwrrkktqqqkzxxxxxyyykp'],['Discord pin · Levelling, PoJ ↗','https://foreverchanges.pro/talents/paladin?b=-5532013201001531-052000302&o=lllllmmmDDDDDEEnnwrrkktqqqkzxxxxxyyykpkIIIKK']],
+  note:'<b>{L10}–{L40}</b> is the Paladin Discord\'s pinned "Shieldsworn at 40" build (17 Nov). <b>{L41}–{L53}</b> fills in the pin\'s levelling build. <span class="unv">OUR PICK</span> order for {L41}–{L53} and the last 7 points (the pin leaves them free and suggests Parry).',
+  tal:[[10,14,"Redoubt","5/5"],[15,17,"Precision","3/3"],[18,19,"Guardian's Favor","2/2"],[20,20,"Templar's Bulwark","1/1","big"],[21,22,"Shield Specialization","2/2","big"],[23,24,"Toughness","2/5"],[25,25,"Swift Judgement","1/1"],[26,28,"Improved Righteous Fury","3/3"],[29,29,"Toughness","3/5"],[30,30,"Holy Shield","1/1","big"],[31,35,"Reckoning","5/5"],[36,38,"Iron Creed","3/3"],[39,39,"Toughness","4/5"],[40,40,"Shieldsworn","1/1","big"],[41,45,"Benediction","5/5"],[46,47,"Improved Judgement","2/2"],[48,50,"Sanctified Judgement","3/3"],[51,52,"Pursuit of Justice","2/2","big"],[53,53,"Toughness","5/5"],[54,58,"Deflection","5/5","flex"],[59,60,"Divine Intellect","2/5","flex"]]},
+ ret:{name:'Retribution',short:'Ret',role:'Fastest solo',split:'12/8/31',icon:'ability_warrior_innerrage',
+  title:'Slow two-hander, single mobs',lede:'Mobalytics\' main levelling path: a slow two-hander, <b>Seal of Righteousness</b> then <b>Seal of Command</b> from {L22}, and <b>Judgement</b> plus <b>Holy Strike</b> on cooldown.',
+  use:'Fast solo questing; dungeons as DPS (can off-tank until ~40)',weapon:'Slowest two-hander you can get (3.3+ speed)',seal:'Righteousness, then Command from {L22}',aura:'Retribution Aura',bless:'Might',
+  hl:'Retribution, level 1 to 60, the Mobalytics way. A slow two-hander, <b>Seal of Command</b> from {L22}, one mob at a time. Our model\'s fastest solo paladin.',tags:[['Build 12/8/31 · Mobalytics, 12 Nov',1],['Seal of Command at {L22}'],['Slow 2H, 3.3+ speed'],['Wolfsbane at 18–26']],
+  key:['Pursuit of Justice','Seal of Command','Two-Handed Weapon Specialization','Sacred Arbiter','Vengeance','Champion of the Light','Unsealed Wrath'],
+  links:[['Mobalytics Paladin levelling ↗','https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide']],
+  note:'Mobalytics (yumytv, 12 Nov). The default here: about level with a perfect four-mob Prot pull in our model, without needing the packs. It also suits the <b>Wolfsbane</b> and <b>Sword of Mourning</b> class rewards. Its author suggests a full tank build from 40 if you tank a lot.',
+  tal:[[10,14,"Deflection","5/5"],[15,17,"Conviction","3/3"],[18,19,"Improved Judgement","2/2"],[20,21,"Pursuit of Justice","2/2","big"],[22,22,"Seal of Command","1/1","big"],[23,24,"Sanctified Judgement","2/3"],[25,27,"Two-Handed Weapon Specialization","3/3"],[28,28,"Sacred Arbiter","1/1"],[29,29,"Sanctified Judgement","3/3"],[30,32,"Vengeance","3/3","big"],[33,33,"Repentance","1/1"],[34,34,"Benediction","1/5"],[35,39,"Champion of the Light","5/5"],[40,40,"Unsealed Wrath","1/1","big"],[41,45,"Divine Strength","5/5"],[46,47,"Reverence","2/2"],[48,52,"Improved Seals","5/5"],[53,57,"Divine Intellect","5/5"],[58,60,"Precision","3/3"]]}
+};
+const SPECS=['ret','prot'];
+const ORD={},FIN={};
+let TAL=Math.max(0,Math.min(5,+(()=>{try{return (localStorage.getItem('remix-pal-talented2')??5)}catch(_){return 5}})()));const TALS={};
+function buildOrd(){for(const s of SPECS){TALS[s]=META[s].tal.map(t=>[t[0]-TAL,t[1]-TAL,t[2],t[3],t[4]]);ORD[s]=[];TALS[s].forEach(t=>{for(let l=t[0];l<=t[1];l++)ORD[s].push([l,t[2]])});FIN[s]={};ORD[s].forEach(o=>FIN[s][o[1]]=(FIN[s][o[1]]||0)+1)}}
+buildOrd();
+
+/* ===== play content ===== */
+const ROT={
+ prot:{
+  op:[["Seal of Fury","Keep it up, shield on"],["Exorcism","Undead/Demon: pull from range"],["Judgement","Off the GCD · taunts"],["Holy Strike","Press with Judgement"],["Consecration","If mana allows"]],
+  aoe:[["Righteous Fury","On before you pull"],["Consecration","As they arrive"],["Holy Shield","From 30, before Holy Strike"],["Judgement","The one that wanders"],["Holy Strike","Every time it's up"],["Templar's Bulwark","Before you're low"]],
+  pre:[["Righteous Fury","Threat, 30 min"],["Retribution Aura","Damage when hit"],["Blessing of Kings","Or Might before 20"],["Seal of Fury","Refresh every 30s"],["Devotion Aura","Only if Ret Aura is covered"]],
+  pr:[["Lay on Hands","<b>Emergency:</b> full heal on yourself. 20-minute cooldown.",1],
+   ["Templar's Bulwark","From 20: <b>before</b> you're low. Absorb equal to your max health. Shares Forbearance with Divine Shield.",1],
+   ["Seal of Fury","Keep it up. The absorb only works with a <b>shield</b>."],
+   ["Judgement","Off the global cooldown: press it together with <b>Holy Strike</b> to let the 5-second rule refill mana."],
+   ["Holy Shield","From 30, before Holy Strike: with Shieldsworn (40) Holy Strike triggers it without using a charge."],
+   ["Holy Strike","Your main button. Iron Creed adds threat and 6% less damage taken."],
+   ["Consecration","2+ mobs, or single targets if mana allows. Full damage on the first 4 only."],
+   ["Exorcism","Undead or Demon only. Great opener."],
+   ["Hammer of Wrath","From 44, targets under 20%."]]},
+ ret:{
+  op:[["Seal of Righteousness","Command once talented"],["Judgement","On cooldown"],["Holy Strike","On cooldown"],["Consecration","Only if mana allows"]],
+  aoe:[["Consecration","2–3 mobs at most"],["Holy Strike","Kill one at a time"],["Judgement","On cooldown"],["Hammer of Justice","Stun the second mob"]],
+  pre:[["Blessing of Might","Keep it up"],["Retribution Aura","From 16 (Devotion before)"],["Seal of Righteousness","Or Seal of Command"]],
+  pr:[["Lay on Hands","<b>Emergency:</b> full heal on yourself.",1],
+   ["Seal of Command","From 22 keep it up; before that <b>Seal of Righteousness</b>."],
+   ["Judgement","On cooldown. Off the global cooldown."],
+   ["Holy Strike","On cooldown. Sacred Arbiter (28) makes it refresh your Judgements."],
+   ["Exorcism","Undead or Demon only."],
+   ["Hammer of Wrath","From 44, under 20%."],
+   ["Consecration","Only with spare mana."]]}
+};
+const RULES={
+ prot:[["Four, not ten","Consecration does real damage to the <b>first 4</b> enemies only. Pull 3–4 at or below your level, back to a wall so they stack."],
+  ["Blocks are mana","Shield Specialization: each block restores <b>4% mana</b>, once every 3 sec. Casters don't hit you, so pull them in or stun them."],
+  ["One bubble a minute","Templar's Bulwark and <b>Divine Shield</b> both apply Forbearance. Lay on Hands is the extra save."],
+  ["No interrupt","Use <b>Hammer of Justice</b> on casters and runners. Shieldsworn (40) lets Holy Strike block spells for 6 sec."],
+  ["Seal of Fury, always","Discord pin: stick to <b>Seal of Fury</b> for all Prot levelling to 60. One poster stopped training Seal of Righteousness to save gold."],
+  ["Fear breaks pulls","<b>Will of the Forsaken</b> breaks Fear, Charm and Sleep. Save it for packs with fearing casters."]],
+ ret:[["Slow two-hander","Mobalytics: weapon damage matters most. Prefer <b>3.3+ speed</b>; a faster one only if it's 15%+ more DPS."],
+  ["Single mobs early","Pulling several mobs gives little benefit at low level. Kill one, then the next."],
+  ["Seal of Command","A talent: level 22, or 17 with Talented 5/5. Until then use <b>Seal of Righteousness</b>."],
+  ["Bubble the fall","<b>Divine Shield</b> and Blessing of Protection stop fall damage: jump off cliffs and zeppelins."],
+  ["Tank until 40","Ret can tank early dungeons with a one-hander. The author suggests a real tank build from 40."],
+  ["Free mount","The Warhorse at 40 is free, so the gold can buy dual spec."]]
+};
+const MACROS=[["Judgement + Swift Judgement (Discord pin)","#showtooltip Judgement\n/cast [mod:alt] Swift Judgement;Judgement"],["Show threat numbers (Discord pin)","/console threatshownumeric 1"],["Mouseover Hammer of Justice","#showtooltip\n/cast [@mouseover,harm,nodead][] Hammer of Justice"]];
+
+/* ===== level data ===== */
+const TRAIN=[[1,"Seal of Righteousness, Holy Light, Devotion Aura","Start in Deathknell."],[4,"Judgement, Blessing of Might","Judgement is off the global cooldown."],[6,"Holy Strike, Divine Protection, Seal of the Crusader","Holy Strike is your main button."],[8,"Hammer of Justice, Purify","A Second Home opens: go to Brill."],[10,"Seal of Fury, Righteous Fury, Lay on Hands, Blessing of Protection","Big spike. Shield on, tank seal on."],[12,"Holy Strike R2, Blessing of Might R2, Redemption (quest)","Do A Lesson in Divinity."],[14,"Holy Light R3, Blessing of Wisdom","Wisdom when mana is the problem."],[16,"Retribution Aura","Your aura from now on."],[18,"Seal of Fury R2, Blessing of Freedom, Divine Protection R2","Silverpine class chain opens."],[20,"Consecration, Exorcism, Blessing of Kings, Flash of Light, Voice of Truth, Holy Strike R3","Biggest spike."],[22,"Concentration Aura, Seal of Justice, Holy Light R4","Optional Seal of Justice."],[24,"Hammer of Justice R2, Turn Undead, Blessing of Protection R2","Steady upgrades."],[26,"Seal of Fury R3, Retribution Aura R2, Flash of Light R2","Core ranks."],[28,"Holy Strike R4, Exorcism R2","Core ranks."],[30,"Consecration R2, Lay on Hands R2, Seal of Light, Divine Intervention","Holy Shield talent (Prot)."],[32,"Blessing of Might R4","Quiet level."],[34,"Divine Shield, Seal of Fury R4, Flash of Light R3","Shares Forbearance with Bulwark."],[36,"Holy Strike R5, Exorcism R3, Retribution Aura R3","Core ranks."],[38,"Seal of Wisdom, Holy Light R6, Blessing of Protection R3","Mana seal for long fights."],[40,"Consecration R3, Holy Shield R2, Hammer of Justice R3","Warhorse quest at Bandarion Keep."],[42,"Cleanse, Seal of Fury R5, Flash of Light R4","Steady upgrades."],[44,"Hammer of Wrath, Holy Strike R6, Exorcism R4","Execute under 20%."],[46,"Blessing of Sacrifice, Retribution Aura R4, Holy Light R7","Steady upgrades."],[48,"Seal of Wisdom R2","Quiet level."],[50,"Consecration R4, Holy Shield R3, Seal of Fury R6, Holy Wrath, Divine Shield R2","Pick up The Reliquary of Tyr."],[52,"Holy Strike R7, Exorcism R5, Hammer of Wrath R2, Greater Blessing of Might","Steady upgrades."],[54,"Hammer of Justice R4, Holy Light R8, Greater Blessing of Wisdom","Steady upgrades."],[56,"Retribution Aura R5","Quiet level."],[58,"Seal of Fury R7, Flash of Light R6","Last Seal of Fury rank."],[60,"Consecration R5, Holy Shield R4, Holy Strike R8, Greater Blessing of Kings, Holy Wrath R2","Charger chain."]];
+const CQ=[[8,11,"A Second Home","Shari Stilwell, Brill","Sends you to Bandarion Keep, then Touring the Grounds.","Bandarion Keep access",0,""],
+ [12,17,"A Lesson in Divinity","Danitha Morr, Bandarion Keep","A trip to the Undercity and back.","Redemption",94441,"spell_holy_resurrection",1],
+ [18,26,"Silverpine chain","Danitha Morr → The Sepulcher","Diplomatic Incident, Into Fenris Keep, The Debt, A Moon-Kissed Blade (needs a Kor Gem from an elite quest in Ashenvale), The Moonsilver Blade, Old Fire-Eye.","Wolfsbane (2H, Paladin only)",95140,"inv_sword_25"],
+ [40,49,"A Paladin's Steed","Report to Danitha, Bandarion Keep","Learn to summon your Warhorse.","Summon Warhorse (free)",94971,"spell_nature_swiftness",1],
+ [50,59,"The Reliquary of Tyr","Knight of Mourning, Bandarion Keep","Blackmaw Hold dungeon. Pick up at 50.","Sword of Mourning (2H)",99187,"inv_sword_25"],
+ [60,60,"An Offering of Vengeance","Forsaken Charger chain","Horse feed from Nathanos (Eastern Plaguelands), then Tendris Warpwood in Dire Maul.","Forsaken Charger",97182,"ability_mount_charger",1]];
+const ROUTE=[[1,5,"Deathknell","Tirisfal Glades","Undead start. Mining for Dummies quest."],[6,9,"Brill","Tirisfal Glades","A Second Home at 8 (Shari Stilwell)."],[10,12,"Bandarion Keep","Whispering Wood","Class hub. Redemption quest at 12."],[13,17,"Silverpine or Barrens","Sepulcher · Crossroads","Ragefire Chasm. Ruins of Lordaeron (15–20, new)."],[18,25,"Silverpine Forest","Sepulcher, Fenris Keep","Class chain. Wailing Caverns, Shadowfang Keep, Blackfathom Deeps."],[26,29,"Hillsbrad · Ashenvale","Thousand Needles, Stonetalon","Excavation Site (28–30, new)."],[30,37,"Stranglethorn · Desolace","Arathi, Badlands, Swamp of Sorrows","Razorfen Kraul, City of Dalaran (new), Gnomeregan."],[38,44,"The Riverglades (new)","Dustwallow, Tanaris","Warhorse at 40. Krol'dok, Drowned City, Zul'Farrak."],[45,52,"Feralas · Hinterlands","Un'Goro, Azshara","Uldaman, Maraudon, Alcaz Prison (new), Sunken Temple."],[53,60,"Plaguelands · Burning Steppes","Winterspring, Hyjal at 60","Blackrock Depths, Blackmaw Hold (new)."]];
+const WEAP={
+ prot:[[1,9,"Any damage upgrade","Gear has few stats before 30.",0,""],[10,29,"One-hander + shield","Seal of Fury absorb, Redoubt and mana from blocks all need the shield.",0,"inv_shield_06"],[30,41,"Spell Power one-hander","More AoE damage and threat. Carry a DPS one for single mobs if you like.",0,""],[42,57,"Flurry Axe","BoE epic, Auction House. Or your best Spell Power one-hander.",871,"inv_axe_17",4],[58,60,"Hammer of the Fallen Thane","68 Spell Power. Eastern Plaguelands chain ending in Stratholme. Any faction.",227935,"",3]],
+ ret:[[1,19,"Slowest two-hander","3.3+ speed; faster only for 15%+ more DPS.",0,"inv_hammer_04"],[20,49,"Wolfsbane","Silverpine class chain. Paladin-only, 3.4 speed, holy proc.",267369,"inv_sword_25",3],[50,60,"Sword of Mourning","The Reliquary of Tyr (Blackmaw Hold). +22 Strength, +18 spell power.",286408,"inv_sword_25",3]]};
+const STATS={
+ prot:{title:'Shield first, then Spell Power',lede:'From the Discord pins: <b>below 30 anything goes</b>, then build Spell Power. In the 50s, keep Defense pieces for level-60 dungeons.',
+  chain:['Spell Power','Int = Stam','Str = AP','Defense'],rules:['<b>Below 30:</b> gear has few stats. Most damage is white swings, so a big DPS upgrade beats a weak Spell Power weapon.','<b>From 30:</b> Spell Power for AoE damage and threat. Strength still helps white damage.','<b>Enchants:</b> boots speed, weapon, shield Stamina, then chest and bracers.','Upgrade the <b>shield</b> before armour.']},
+ ret:{title:'Weapon damage first',lede:'From Mobalytics: <b>weapon damage</b> is the biggest part of your kill speed. Then sustain.',
+  chain:['Weapon dmg','Stam = Spirit','Int (40+)','Str = SP'],rules:['<b>Slow weapon:</b> 3.3+ speed for Seal of Command.','<b>Stamina and Spirit</b> cut downtime.','<b>Intellect</b> from 40, once Champion of the Light is maxed.','Crit, hit and mp5 are great but rare before 60.']}};
+const GOR="Gor'mak · 30 Favor",DROP='Plans: world drop / AH',TRN='BS trainer';
+const CRAFT={
+ prot:[[10,"Strange Copper Boots",250621,"Feet","+4 Sta, +5 spell power",TRN,"2 Copper Bar, 4 Strange Dust, 2 Light Leather"],
+  [10,"Iron Shield Spike",6042,"Shield","Damages attackers every time you block",DROP,"6 Iron Bar, 4 Coarse Grinding Stone · needs 150 skill"],
+  [12,"Crusader's Chain Belt",250517,"Waist","+3 Str, +4 Sta, +5 SP",GOR,"12 Copper Bar, 4 Rough Grinding Stone, 2 Pristine Leather, 2 Lesser Magic Essence"],
+  [15,"Crusader's Chain Shirt",250492,"Chest","+4 Str, +5 Sta, +9 SP",DROP,"4 Bronze Bar, 2 Rough Grinding Stone, 2 Lesser Magic Essence"],
+  [15,"Crusader's Gloves",250512,"Hands","+3 Str, +5 Sta, +5 SP",GOR,"10 Bronze Bar, 4 Rough Grinding Stone, 2 Sulfuric Acid, 3 Lesser Magic Essence"],
+  [17,"Crusader's Boots",250507,"Feet","+4 Str, +5 Sta, +6 SP",GOR,"12 Bronze Bar, 2 Coarse Grinding Stone, 4 Pristine Leather, 5 Lesser Magic Essence"],
+  [20,"Crusader's Silvered Chain Helm",250532,"Head","+9 Sta, +11 SP",GOR,"15 Bronze Bar, 6 Coarse Grinding Stone, 4 Silver Bar, 4 Pristine Leather, 6 Lesser Magic Essence"],
+  [20,"Crusader's Chain Leggings",250497,"Legs","+3 Str, +7 Sta, +11 SP",DROP,"6 Bronze Bar, 2 Coarse Grinding Stone, 4 Lesser Magic Essence"],
+  [20,"Heavy Bronze Mace",3491,"Main hand","1H mace, 2.8 speed, +4 Str",TRN,"8 Bronze Bar, Strong Flux, Moss Agate, Shadowgem, 2 Coarse Grinding Stone, 2 Medium Leather"],
+  [22,"Crusader's Silvered Chain Shirt",250522,"Chest","+6 Str, +7 Sta, +12 SP",GOR,"20 Bronze Bar, 6 Coarse Grinding Stone, 5 Silver Bar, 6 Pristine Leather, 8 Lesser Magic Essence"],
+  [25,"Crusader's Silvered Chain Leggings",250527,"Legs","+7 Str, +8 Sta, +13 SP",GOR,"20 Bronze Bar, 8 Coarse Grinding Stone, 6 Silver Bar, 6 Pristine Leather, 8 Lesser Magic Essence"],
+  [25,"Crusader's Chain Helm",250502,"Head","+11 Str, +14 SP",DROP,"8 Bronze Bar, 2 Coarse Grinding Stone, 6 Lesser Magic Essence"],
+  [25,"Mighty Iron Hammer",3492,"Main hand","1H mace, 2.8 speed, +5 Str",DROP,"6 Iron Bar, 2 Strong Flux, Elixir of Ogre Strength, 2 Lesser Moonstone, 2 Coarse Grinding Stone, 2 Medium Leather"],
+  [30,"Justicar's Belt",250560,"Waist","+6 Str, +7 Sta, +12 SP",TRN,"6 Iron Bar, 2 Heavy Grinding Stone, 2 Globe of Water"]],
+ ret:[[10,"Gemmed Copper Boots",250620,"Feet","+4 Str, +4 Sta",TRN,"2 Copper Bar, 2 Tigerseye, 2 Malachite, 4 Light Leather"],
+  [12,"Veteran's Chain Belt",250513,"Waist","+4 Str, +3 Agi, +4 Sta",GOR,""],
+  [15,"Veteran's Chain Shirt",250488,"Chest","+7 Str, +4 Agi, +5 Sta",DROP,""],
+  [15,"Veteran's Gloves",250508,"Hands","+5 Str, +3 Agi, +5 Sta",GOR,""],
+  [17,"Veteran's Boots",250503,"Feet","+5 Str, +4 Agi, +5 Sta",GOR,""],
+  [20,"Bronze Warhammer",7956,"Two-hand","2H mace, 3.5 speed, +6 Str, +6 Sta",TRN,"8 Bronze Bar, Strong Flux, Medium Leather"],
+  [20,"Veteran's Silvered Chain Helm",250528,"Head","+10 Str, +9 Sta",GOR,""],
+  [20,"Veteran's Chain Leggings",250493,"Legs","+9 Str, +5 Agi, +7 Sta",DROP,""],
+  [22,"Veteran's Silvered Chain Shirt",250518,"Chest","+10 Str, +6 Agi, +7 Sta",GOR,""],
+  [25,"Veteran's Silvered Chain Leggings",250523,"Legs","+11 Str, +7 Agi, +8 Sta",GOR,""],
+  [25,"Veteran's Chain Helm",250498,"Head","+12 Str, +11 Sta",DROP,""],
+  [30,"Officer's Belt",250556,"Waist","+10 Str, +6 Agi, +7 Sta",TRN,""]]};
+const CHECK=[["Before 1","Enchanted white kit in the mail (Gear tab)"],["Each session","World buffs in a capital before you leave"],["Every level","Talent point, new ranks on bars, repair, food buff up"],["1–10","Mining for Dummies quest before leaving Tirisfal"],["8","A Second Home in Brill, then Bandarion Keep"],["10","First Waylaid Crate: fill it, hand it to Dokimi at the Crossroads camp (Shipping Label: 50 Favor)"],["10","Seal of Fury, Righteous Fury, shield on"],["12","A Lesson in Divinity: in the Undercity, also learn One-Handed Swords from Archibald (War Quarter)"],["16","Retribution Aura on"],["20","Consecration, Kings, Exorcism, Templar's Bulwark"],["Prot","Shield Specialization early: mana from blocks"],["40","Free Warhorse quest, dual spec"],["50","Pick up The Reliquary of Tyr"],["60","Forsaken Charger chain"]];
+
+/* ===== state ===== */
+let SPEC=ls.get('remix-pal-spec2','ret');if(!META[SPEC])SPEC='ret';
+let LVL=Math.max(1,Math.min(60,+ls.get('remix-pal-lvl','10')||10));
+let VIEW='play',SIT=ls.get('remix-pal-sit','pull'),selTal=null;
+const M=()=>JSON.parse(JSON.stringify(META[SPEC]).replace(/\{L(\d+)\}/g,(_,n)=>n-TAL));
+const have=(L=LVL)=>{const n=L>=10-TAL?Math.min(51,L-9+TAL):0,h={},sp={h:0,p:0,r:0};ORD[SPEC].slice(0,n).forEach(o=>{h[o[1]]=(h[o[1]]||0)+1;sp[findT(o[1])[0]]++});return {h,sp,n,nx:ORD[SPEC][n]}};
+const whenTaken=nm=>{const l=ORD[SPEC].filter(o=>o[1]===nm).map(o=>o[0]);return l.length?(l.length>1?`levels ${l[0]}–${l[l.length-1]}`:`level ${l[0]}`):''};
+
+/* ===== play ===== */
+const SITS=[['pull','Single mob'],['packs','Packs'],['buffs','Buffs'],['rules','Rules'],['macros','Macros']];
+const spLink=n=>{const s=SP[n],t=findT(n)[1];return s?`https://www.wowhead.com/forever/spell=${s[0]}`:t?`https://www.wowhead.com/forever/spell=${t[6]}`:'#'};
+const avail=n=>{const t=findT(n)[1];if(t)return (have().h[n]||0)>0;const s=SP[n];if(!s)return true;const m=s[2].match(/^Level (\d+)/);return !m||LVL>=+m[1]};
+function strip(arr){return '<div class="opener">'+arr.map((x,i)=>`${i?'<span class="opa">›</span>':''}<a class="op" href="${spLink(x[0])}" data-sp="${esc(x[0])}" style="${avail(x[0])?'':'opacity:.4'}"><span class="ic"><img src="${SPI(x[0])}" alt=""><span class="n">${i+1}</span></span><span class="l">${esc(x[0])}</span><span class="c">${esc(x[1])}</span></a>`).join('')+'</div>'}
+function prio(arr){return '<div class="prio">'+arr.map((x,i)=>`<div class="pr${x[2]?' hot':''}" data-sp="${esc(x[0])}" style="${avail(x[0])?'':'opacity:.45'}"><span class="rk">${i+1}</span><img src="${SPI(x[0])}" alt=""><span><span class="t">${esc(x[0])}${avail(x[0])?'':' <span style="font-family:var(--mono);font-size:10px;color:var(--dim)">NOT YET</span>'}</span><span class="w">${x[1]}</span></span></div>`).join('')+'</div>'}
+const ruleHTML=r=>`<div class="rule"><span class="k">${esc(r[0])}</span><span class="s">${r[1]}</span></div>`;
+const macroHTML=m=>`<div class="macro"><div class="h"><span>${esc(m[0])}</span><button type="button" data-copy>Copy</button></div><pre>${esc(m[1])}</pre></div>`;
+function renderPlay(){
+ const R=ROT[SPEC];
+ $('pNum').textContent='PLAY // '+M().name.toUpperCase()+' · '+M().split+' · LEVEL '+LVL;
+ $('pTitle').textContent=M().title;$('pLede').innerHTML=M().lede;
+ $('sit').innerHTML=SITS.map(([k,l])=>`<button type="button" data-sit="${k}" aria-pressed="${k===SIT}">${l}</button>`).join('');
+ let h='';
+ if(SIT==='pull')h=`<span class="k2">Every pull</span>${strip(R.op)}<div class="two"><div style="display:flex;flex-direction:column;gap:8px"><span class="k2">Priority · top to bottom</span>${prio(R.pr)}</div><div style="display:flex;flex-direction:column;gap:10px"><span class="k2">Don't forget</span><div class="rules" style="grid-template-columns:1fr">${RULES[SPEC].slice(0,3).map(ruleHTML).join('')}</div></div></div>`;
+ else if(SIT==='packs')h=`<div class="grid3"><div class="card"><span class="k">1 mob</span><span class="v">Priority</span><span class="s">Use the single-mob list.</span></div><div class="card acc"><span class="k">${SPEC==='prot'?'3–4 mobs':'2–3 mobs'}</span><span class="v">${SPEC==='prot'?'Consecrate':'Careful'}</span><span class="s">${SPEC==='prot'?'Gather with your back to a wall, Consecration as they arrive, Holy Shield then Holy Strike.':'Consecration only with spare mana, Hammer of Justice the second mob, kill one at a time.'}</span></div><div class="card"><span class="k">5+ mobs</span><span class="v">Don't</span><span class="s">Only the first 4 take real Consecration damage. More mobs means more damage taken for little gain.</span></div></div><span class="k2">${SPEC==='prot'?'Pack sequence':'When two come'}</span>${strip(R.aoe)}<div class="rules">${RULES[SPEC].map(ruleHTML).join('')}</div>`;
+ else if(SIT==='buffs')h=`<span class="k2">Before you head out</span>${strip(R.pre)}<div class="grid3"><div class="card"><span class="k">Seal</span><span class="v" style="font-size:20px">${esc(M().seal)}</span><span class="s">Refresh every 30 sec.</span></div><div class="card"><span class="k">Aura</span><span class="v" style="font-size:20px">${esc(M().aura)}</span><span class="s">Devotion before 16.</span></div><div class="card"><span class="k">Blessing</span><span class="v" style="font-size:20px">${esc(M().bless)}</span><span class="s">Blessings last an hour, so only rebuff after deaths. They replace the matching camp buff.</span></div></div>`;
+ else if(SIT==='rules')h=`<div class="rules">${RULES[SPEC].map(ruleHTML).join('')}</div><div class="note">${M().note}</div>`;
+ else h=`<div class="macros">${MACROS.map(macroHTML).join('')}</div><span style="font-size:13px;color:var(--muted)">The first two come from the Paladin Discord pins. Hold Alt for Swift Judgement, your re-taunt (talent at 25).</span>`;
+ $('fight').innerHTML=h;linkify($('fight'));renderSide();
+}
+function renderSide(){
+ const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL);
+ $('status').innerHTML=`<button type="button" class="stc" data-go="level"><span class="k">Quest in</span><span class="v">${esc(ro[2])}</span><span class="s">${esc(ro[3])}</span></button>
+ <button type="button" class="stc" data-go="level"><span class="k">${tr[0]===LVL?'Train now':'Next trainer'}</span><span class="v">${tr[0]===LVL?'Level '+LVL:(ntr?'Level '+ntr[0]:'Done')}</span><span class="s">${esc(tr[0]===LVL?tr[1]:(ntr?ntr[1]:''))}</span></button>
+ <button type="button" class="stc wide nx" data-go="talents"><span class="k">${nx?'Next talent · level '+nx[0]:'Talents'}</span><span class="v">${nx?esc(nx[1])+' '+((h[nx[1]]||0)+1)+'/'+FIN[SPEC][nx[1]]:'All 51 spent'}</span></button>
+ <button type="button" class="stc wide" data-go="quests"><span class="k">Class quest</span><span class="v">${esc(cq?cq[2]:(ncq?ncq[2]+' at '+ncq[0]:'All done'))}</span><span class="s">${esc(cq?cq[3]:'')}</span></button>`;
+ $('glance').innerHTML=`<dt>Use for</dt><dd>${esc(M().use)}</dd><dt>Weapon</dt><dd>${esc(M().weapon)}</dd><dt>Seal</dt><dd>${esc(M().seal)}</dd><dt>Aura</dt><dd>${esc(M().aura)}</dd><dt>Blessing</dt><dd>${esc(M().bless)}</dd><dt>Talents</dt><dd><a href="#talents" data-go="talents">${M().split}</a></dd>`;
+ $('ktal').innerHTML=M().key.map(n=>{const t=findT(n)[1],k=h[n]||0;return t?`<button type="button" class="${k?'':'off'}" data-tal="${esc(n)}" aria-label="${esc(n)}"><img src="${IC(t[5])}" alt=""><span class="rk">${k}/${FIN[SPEC][n]||t[3]}</span></button>`:''}).join('');
+}
+
+function renderHome(){const {nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL);
+ $('hLede').innerHTML=M().hl;linkify($('hLede'));
+ $('hTags').innerHTML=M().tags.map(t=>`<span class="tag${t[1]?' hot':''}">${esc(t[0])}</span>`).join('');
+ const J=(go,ic,k,v,s,hot)=>`<button type="button" class="card jump hcard${hot?' acc':''}" data-go="${go}"><img src="${ic}" alt=""><span class="k">${k}</span><span class="v" style="font-size:22px">${esc(v)}</span><span class="s">${s}</span></button>`;
+ $('hCards').innerHTML=J('play',IC('spell_holy_innerfire'),'Big pulls?',SPEC==='prot'?'Three or four':'One at a time',SPEC==='prot'?'Consecration only does real damage to the <b>first 4</b> enemies. Bigger pulls just hurt more.':'Mobalytics: multi-mob pulls give little at low level. Kill one, then the next.',1)+
+  J('level',IC(tr[0]===LVL?'spell_holy_power':(nx?findT(nx[1])[1][5]:'spell_holy_power')),'At level '+LVL,tr[0]===LVL?'Train now':'Next talent'+(nx?' · '+nx[0]:''),tr[0]===LVL?esc(tr[1]):(nx?esc(nx[1]):'All 51 spent'))+
+  J('quests',IC((cq||ncq||[,,,,,,,'spell_holy_resurrection'])[7]||'spell_holy_resurrection'),'Class quest',cq?cq[2]:(ncq?ncq[2]:'All done'),cq?esc(cq[3])+' · '+esc(cq[5]):(ncq?'Opens at level '+ncq[0]+'.':''));
+}
+
+/* ===== talents ===== */
+function talTip(nm){const [k,t]=findT(nm);if(!t)return '';const {h}=have(),k2=h[nm]||0,plan=FIN[SPEC][nm]||0;
+ return `<div class="tt-ic"><img src="${IC(t[5])}" alt=""><div><div class="tt-n">${esc(nm)}</div><div class="tt-r">Rank ${k2}/${t[3]} · ${TREES[k].name}</div></div></div><div class="tt-d">${esc(t[4])}</div><div class="tt-b${plan?'':' skip'}">${plan?`${M().short} takes ${plan} · ${whenTaken(nm)}`:`Not in ${M().short}`}</div>`}
+function talInfo(nm){const [k,t]=findT(nm);if(!t)return;const {h}=have(),plan=FIN[SPEC][nm]||0;
+ $('tinfo').innerHTML=`<span class="t">${esc(nm)}</span><span class="r">Rank ${h[nm]||0}/${t[3]}${plan?' · build takes '+plan+' · '+whenTaken(nm):' · skip'}</span><span class="d">${esc(t[4])}</span><span class="w">Row ${t[1]}: needs ${(t[1]-1)*5} points in ${TREES[k].name}${t[7]?' and '+esc(t[7]):''} · <a href="https://www.wowhead.com/forever/spell=${t[6]}">Wowhead ↗</a></span>`}
+function renderTal(){
+ const {h,sp,n,nx}=have();
+ $('tLvl').textContent='LEVEL '+LVL+' · '+n+' OF 51 POINTS';
+ $('tTitle').textContent=M().name+' · '+M().split;
+ $('tbar').innerHTML=`<span class="split">${sp.h}/${sp.p}/${sp.r}</span><div class="nextpt"><div class="k">${nx?'Next point · level '+nx[0]:n===0?'First point':'Done'}</div><div class="v">${nx?esc(nx[1])+' '+((h[nx[1]]||0)+1)+'/'+FIN[SPEC][nx[1]]:n===0?ORD[SPEC][0][1]+' at '+(10-TAL):'All 51 spent'}</div></div><span class="note2">${M().note}${TAL?` <b>Legacy Talented ${TAL}/5:</b> every point comes ${TAL} level${TAL>1?'s':''} earlier, all 51 by ${60-TAL}.`:''}</span><span class="tseg"><span class="k2">Legacy · Talented</span><span class="seg">${[0,1,2,3,4,5].map(i=>`<button type="button" data-talented="${i}" aria-pressed="${i===TAL}">${i}</button>`).join('')}</span></span><span style="display:flex;flex-direction:column;gap:4px">${M().links.map(l=>`<a href="${l[1]}">${esc(l[0])}</a>`).join('')}</span>`;
+ $('trees').innerHTML=['h','p','r'].map(k=>{const T=TREES[k];let c='';
+  T.t.forEach(t=>{const [nm,row,col,max,,ic,,req]=t,k2=h[nm]||0,plan=FIN[SPEC][nm]||0;let cls=!plan?'skip':k2>=max||(k2&&k2>=plan&&plan===max)?'full':k2?'part':'plan';
+   if(nx&&nx[1]===nm)cls+=' next';if(selTal===nm)cls+=' sel';
+   c+=`<button type="button" class="slot ${cls}" style="grid-row:${row};grid-column:${col}" data-tal="${esc(nm)}" aria-label="${esc(nm)}, ${k2} of ${max}"><span class="ico"><img src="${IC(ic)}" alt="" width="48" height="48"><span class="rkb">${k2}/${max}</span></span><span class="lbl">${esc(nm)}</span></button>`;
+   if(req){const p=T.t.find(x=>x[0]===req);if(p[2]===col)c+=`<span class="arrow-v${(h[req]||0)>=p[3]?' on':''}" style="grid-column:${col};grid-row:${p[1]}/${row}"></span>`}});
+  const mx=Math.max(sp.h,sp.p,sp.r);
+  return `<div class="twin ${k}"><div class="twin-h"><b>${T.name}</b><span>${sp[k]} pts</span></div><div class="tgrid">${c}</div><div class="twin-f"><span>Points spent: ${sp[k]}</span><span>${sp[k]&&sp[k]===mx?'Main tree':''}</span></div></div>`}).join('');
+ $('tl').innerHTML=TALS[SPEC].map(t=>{const tk=findT(t[2])[0];return `<button type="button" class="node ${tk} ${t[4]||''} ${t[1]<=LVL?'done':''} ${LVL>=t[0]&&LVL<=t[1]?'now':''}" data-setlvl="${t[0]}"><span class="lv">Lv ${t[0]===t[1]?t[0]:t[0]+'–'+t[1]}${t[4]==='flex'?' · flex':''}</span><span class="n" style="display:block">${esc(t[2])} <span style="color:var(--muted);font-weight:400">${t[3]}</span></span></button>`}).join('');
+ const f=selTal||(nx?nx[1]:M().key[M().key.length-1]);talInfo(f);
+}
+
+/* ===== level ===== */
+function card(k,v,s,o={}){return `<div class="card${o.hot?' acc':''}"><span class="k">${k}</span><span class="cv">${o.ic?`<span class="ci ${o.q||''}">${o.ic}</span>`:''}<span class="v" style="font-size:20px">${o.href?`<a class="${o.lq||''}" href="${o.href}" style="text-decoration:none">${esc(v)}</a>`:esc(v)}</span></span><span class="s">${esc(s)}</span></div>`}
+const img=n=>n&&IC(n)?`<img src="${IC(n)}" alt="">`:`<img src="${BOOK}" alt="">`;
+function renderLevel(){
+ $('lvl').value=LVL;$('lvBig').textContent=LVL;
+ const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL);
+ const ta=TALS[SPEC].find(t=>LVL>=t[0]&&LVL<=t[1]),tt=ta?findT(ta[2])[1]:null;
+ const cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL),we=WEAP[SPEC].find(w=>LVL>=w[0]&&LVL<=w[1]);
+ $('cards').innerHTML=card(tr[0]===LVL?'Train now':'Latest training',tr[1],tr[2],{hot:tr[0]===LVL&&[10,20].includes(LVL)})+
+  card('Talent',ta?ta[2]+' '+(h[ta[2]]||0)+'/'+FIN[SPEC][ta[2]]:'No talents yet',ta?(ta[4]==='big'?'Power spike. Take it now.':ta[4]==='flex'?'Flex point.':TREES[findT(ta[2])[0]].name+' tree.'):'First point at '+(10-TAL)+': '+ORD[SPEC][0][1]+'.',{hot:ta&&ta[4]==='big',ic:tt?img(tt[5]):'',q:'tal',href:tt?`https://www.wowhead.com/forever/spell=${tt[6]}`:''})+
+  card('Class quest',cq?cq[2]:(ncq?'Next: '+ncq[2]:'All done'),cq?cq[3]+'. '+cq[4]:(ncq?'Opens at level '+ncq[0]+'.':'Enjoy the charger.'),{hot:cq&&cq[8],ic:img(cq?cq[7]:ncq?ncq[7]:''),href:cq&&cq[6]?`https://www.wowhead.com/forever/quest=${cq[6]}`:''})+
+  (()=>{const now=CRAFT[SPEC].filter(c=>c[0]<=LVL&&c[0]>LVL-5),nxt=CRAFT[SPEC].find(c=>c[0]>LVL);return card(now.length?'Craft now':'Next craft',now.length?now.map(c=>c[1]).join(' · '):(nxt?nxt[1]:'Kit done'),now.length?now.map(c=>c[5]).filter((v,i,a)=>a.indexOf(v)===i).join(' · '):(nxt?'At level '+nxt[0]+' · '+nxt[5]:'Everything up to 30 is made.'),{hot:now.length>0,ic:img('inv_hammer_04')})})()+
+  card('Weapon',we[2],we[3],{ic:img(we[5]),q:we[6]?'q'+we[6]:'',lq:we[6]?'q'+we[6]:'',href:we[4]?`https://www.wowhead.com/forever/item=${we[4]}`:''})+
+  card('Dungeons',ro[0]+'–'+ro[1]+' band',ro[4]);
+ const b=[];if(ntr)b.push(`Next trainer visit <b style="color:var(--acc)">level ${ntr[0]}</b>: ${esc(ntr[1])}`);if(nx&&nx[0]>LVL)b.push(`next talent at <b style="color:var(--acc)">${nx[0]}</b>: ${esc(nx[1])}`);
+ $('nextTxt').innerHTML=b.join(' · ')||'You made it. Welcome to 60.';
+ $('route').innerHTML=ROUTE.map(r=>`<div class="band${r===ro?' now':''}"><span class="lv">${r[0]}–${r[1]}</span><span><span class="z">${esc(r[2])}</span><span class="d" style="display:block">${esc(r[3])}</span></span><span class="d">${esc(r[4])}</span></div>`).join('');
+}
+let CK=[];try{CK=JSON.parse(ls.get('remix-pal-check','[]'))}catch(_){}
+function renderCheck(){$('check').innerHTML=CHECK.map((c,i)=>`<label class="ck${CK[i]?' done':''}"><input type="checkbox" data-ck="${i}" ${CK[i]?'checked':''}><span><span class="lv">${esc(c[0])}</span><span class="t">${esc(c[1])}</span></span></label>`).join('');$('prog').textContent=CK.filter(Boolean).length+'/'+CHECK.length}
+
+/* ===== quests & gear ===== */
+function renderQuests(){
+ $('qcards').innerHTML=CQ.map(q=>`<div class="card${q[8]?' acc':''}"><div class="qc${q[8]?' best':''}">${img(q[7])}<span><span class="k" style="display:block">Level ${q[0]}${q[1]>q[0]?'+':''}${q[8]?' · do it':''}</span><span class="v" style="font-size:21px;display:block">${esc(q[2])}</span></span></div><span class="s"><b>${esc(q[3])}.</b> ${esc(q[4])}</span><span class="s" style="color:var(--gold)">Reward: ${esc(q[5])}</span></div>`).join('');
+ $('qtable').innerHTML=CQ.map(q=>`<tr><td class="lv">${q[0]}${q[1]>q[0]?'–'+q[1]:''}</td><td>${q[6]?`<a href="https://www.wowhead.com/forever/quest=${q[6]}">${esc(q[2])}</a>`:esc(q[2])}</td><td>${esc(q[3])}</td><td>${esc(q[5])}</td></tr>`).join('');
+}
+function renderGear(){const S=STATS[SPEC];
+ $('ctable').innerHTML=CRAFT[SPEC].map(c=>`<tr style="${c[0]<=LVL?'':'opacity:.55'}"><td class="lv">${c[0]}</td><td><a class="q2" href="https://www.wowhead.com/forever/item=${c[2]}">${esc(c[1])}</a></td><td style="color:var(--muted)">${esc(c[3])}</td><td>${esc(c[4])}</td><td style="color:var(--muted);white-space:nowrap">${esc(c[5])}</td><td style="color:var(--dim);font-size:12.5px">${esc(c[6]||'See Wowhead')}</td></tr>`).join('');
+ $('gTitle').textContent=S.title;$('gLede').innerHTML=S.lede;
+ $('gchain').innerHTML=S.chain.map((c,i)=>`${i?'<span class="ar">›</span>':''}<span class="chip${i?'':' top'}">${esc(c)}</span>`).join('');
+ $('grules').innerHTML=S.rules.map(r=>`<li>${r}</li>`).join('');
+ $('gweap').innerHTML=WEAP[SPEC].map(w=>`<tr><td class="lv">${w[0]}–${w[1]}</td><td>${w[4]?`<a class="q${w[6]}" href="https://www.wowhead.com/forever/item=${w[4]}">${esc(w[2])}</a>`:esc(w[2])}</td><td style="color:var(--muted)">${esc(w[3])}</td></tr>`).join('');
+}
+
+/* ===== tooltips ===== */
+const tip=$('tip');let tipFor=null;
+function place(el){tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=innerWidth,H=innerHeight;let x=r.right+10,y=r.top-4;if(x+w>W-8)x=r.left-w-10;if(x<8){x=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2));y=r.bottom+8;if(y+h>H-8)y=r.top-h-8}y=Math.max(8,Math.min(H-h-8,y));tip.style.left=x+'px';tip.style.top=y+'px'}
+function spellTip(n){const s=SP[n];if(!s)return talTip(n);const R=ROT[SPEC],i=R.pr.findIndex(x=>x[0]===n);
+ const role=i>=0?`#${i+1} in your priority: ${R.pr[i][1].replace(/<[^>]+>/g,'')}`:R.op.some(x=>x[0]===n)?'Part of every pull':R.aoe.some(x=>x[0]===n)?'Used on packs':R.pre.some(x=>x[0]===n)?'Before you pull':'';
+ return `<div class="tt-ic"><img src="${IC(s[1])}" alt=""><div><div class="tt-n">${esc(n)}</div><div class="tt-r">${esc(s[2])}</div></div></div><div class="tt-d">${esc(s[3])}</div>${role?`<div class="tt-why">${esc(role)}</div>`:''}${avail(n)?'':`<div class="tt-b skip">Not available at level ${LVL} yet</div>`}`}
+const TIPSEL='[data-sp],[data-tal],[data-tw]';
+function showTip(el){tip.innerHTML=el.dataset.tw?twTip(el.dataset.tw):el.dataset.tal?talTip(el.dataset.tal):spellTip(el.dataset.sp);tipFor=el;place(el)}
+const hideTip=()=>{tip.hidden=true;tipFor=null};
+let lastPT='mouse',wasShown=false;
+document.addEventListener('pointerdown',e=>{lastPT=e.pointerType;const s=e.target.closest(TIPSEL);wasShown=!!s&&tipFor===s;if(!s)hideTip()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const s=e.target.closest(TIPSEL);if(s&&s!==tipFor)showTip(s)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const s=e.target.closest(TIPSEL);if(s&&!s.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{if(lastPT==='touch')return;const s=e.target.closest&&e.target.closest(TIPSEL);if(s)showTip(s)});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('click',e=>{const s=e.target.closest(TIPSEL);if(s&&lastPT==='touch'&&!wasShown&&!s.classList.contains('slot')){wasShown=true;e.preventDefault();e.stopImmediatePropagation();showTip(s)}},true);
+$('main').addEventListener('scroll',hideTip,{passive:true});
+function linkify(root){root.querySelectorAll('b').forEach(b=>{const t=b.textContent.trim();if((SP[t]||findT(t)[1])&&!b.closest('[data-sp],[data-tal]')){b.dataset.sp=t;b.classList.add('spl');b.tabIndex=0}})}
+
+/* ===== routing, build, level ===== */
+const VIEWS=['home','play','talents','level','quests','gear'];
+function go(v){if(!VIEWS.includes(v))v='home';VIEW=v;
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+ document.querySelectorAll('.rail [data-go]').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('main').scrollTop=0;hideTip();try{history.replaceState(null,'','#'+v)}catch(_){}ls.set('remix-pal-view',v)}
+function renderBuilds(){$('builds').innerHTML=SPECS.map(s=>`<button type="button" class="bld" data-setspec="${s}" aria-pressed="${s===SPEC}"><img src="${IC(META[s].icon)}" alt=""><span class="t">${META[s].name}</span><span class="r">${META[s].role} · ${META[s].split}</span></button>`).join('')}
+function renderAll(){renderHome();renderPlay();renderTal();renderLevel();renderGear();$('lvTop').textContent=LVL}
+function setSpec(s){if(!META[s])s='ret';SPEC=s;document.body.dataset.spec=s;selTal=null;ls.set('remix-pal-spec2',s);renderBuilds();$('coreImg').src=IC(META[s].icon);document.title=META[s].name+' · Paladin Levelling';renderAll();updAskCtx()}
+function setLvl(L){LVL=Math.max(1,Math.min(60,L));ls.set('remix-pal-lvl',LVL);renderAll()}
+$('lvl').addEventListener('input',e=>setLvl(+e.target.value));
+$('lvUp').addEventListener('click',()=>setLvl(LVL+1));$('lvDn').addEventListener('click',()=>setLvl(LVL-1));
+document.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){CK[+e.target.dataset.ck]=e.target.checked;ls.set('remix-pal-check',JSON.stringify(CK));renderCheck()}});
+document.addEventListener('click',e=>{const t=e.target;
+ const tl=t.closest('[data-talented]');if(tl){TAL=+tl.dataset.talented;ls.set('remix-pal-talented2',TAL);buildOrd();renderAll();return}
+ const ss=t.closest('[data-setspec]');if(ss){setSpec(ss.dataset.setspec);return}
+ const sl=t.closest('[data-setlvl]');if(sl){setLvl(+sl.dataset.setlvl);return}
+ const g=t.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const si=t.closest('[data-sit]');if(si){SIT=si.dataset.sit;ls.set('remix-pal-sit',SIT);renderPlay();return}
+ const kt=t.closest('[data-tal]');if(kt){selTal=kt.dataset.tal;if(VIEW!=='talents')go('talents');renderTal();return}
+ const cp=t.closest('[data-copy]');if(cp){const pre=cp.closest('.macro').querySelector('pre');(navigator.clipboard?navigator.clipboard.writeText(pre.textContent):Promise.reject()).then(()=>{cp.textContent='Copied ✓';setTimeout(()=>cp.textContent='Copy',1400)}).catch(()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Selected · Ctrl+C'})}});
+
+/* ===== search ===== */
+let PIDX=null,PSEL=0,PRES=[];
+function buildIndex(){const I=[];
+ for(const n in SP)I.push({ty:'Spell',n,d:SP[n][3],img:IC(SP[n][1]),act:()=>{go('play');setTimeout(()=>{const el=$('fight').querySelector(`[data-sp="${CSS.escape(n)}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');showTip(el)}},60)}});
+ for(const k in TREES)TREES[k].t.forEach(t=>I.push({ty:'Talent · '+TREES[k].name,n:t[0],d:t[4],img:IC(t[5]),act:()=>{selTal=t[0];go('talents');renderTal()}}));
+ CQ.forEach(q=>I.push({ty:'Quest',n:q[2],d:q[3]+' · '+q[5],img:q[7]?IC(q[7]):BOOK,act:()=>go('quests')}));
+ const P=(n,d,v,sit)=>I.push({ty:'Section',n,d,img:'',act:()=>{if(sit){SIT=sit;renderPlay()}go(v)}});
+ P('Single-mob priority','Play','play','pull');P('Pack pulls (3–4)','Play → Packs','play','packs');P('Buffs before you pull','Play → Buffs','play','buffs');P('Rules & tricks','Play → Rules','play','rules');P('Macros','Copy-paste','play','macros');
+ P('Overview','Home','home');P('Twink kit · Blacksmithing','Gear','gear');P('Legacy Talented setting','Talents','talents');P('Talent trees','Talents','talents');P('Level plan & route','Level','level');P('Ding checklist','Level','level');P('Class quests','Bandarion Keep','quests');P('Stat priority & weapons','Gear','gear');P('Professions & camp buffs','Gear','gear');
+ SPECS.forEach(s=>I.push({ty:'Build',n:META[s].name,d:META[s].role+' · '+META[s].split,img:IC(META[s].icon),act:()=>setSpec(s)}));return I}
+function openPal(){PIDX=PIDX||buildIndex();$('pal').hidden=false;$('palIn').value='';palRender('');$('palIn').focus()}
+function closePal(){$('pal').hidden=true}
+function palRender(q){q=q.trim().toLowerCase();PSEL=0;
+ PRES=!q?PIDX.filter(x=>x.ty==='Section'||x.ty==='Build').slice(0,14):PIDX.map(x=>{const n=x.n.toLowerCase();const sc=n===q?0:n.startsWith(q)?1:n.includes(q)?2:(x.d||'').toLowerCase().includes(q)?3:9;return[sc,x]}).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,30).map(a=>a[1]);
+ $('palR').innerHTML=PRES.length?PRES.map((x,i)=>`<button type="button" role="option" data-pi="${i}" aria-selected="${i===PSEL}">${x.img?`<img src="${x.img}" alt="">`:'<span></span>'}<span><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d||'')}</span></span><span class="ty">${esc(x.ty)}</span></button>`).join(''):'<div class="empty">Nothing found. Try a spell, talent or quest.</div>'}
+function palPick(i){const x=PRES[i];if(!x)return;closePal();x.act()}
+$('palIn').addEventListener('input',e=>palRender(e.target.value));
+$('palIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PSEL=Math.max(0,Math.min(PRES.length-1,PSEL+(e.key==='ArrowDown'?1:-1)));$('palR').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-selected',i===PSEL);if(i===PSEL)b.scrollIntoView({block:'nearest'})})}else if(e.key==='Enter')palPick(PSEL);else if(e.key==='Escape')closePal()});
+$('palR').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(b)palPick(+b.dataset.pi)});
+$('pal').addEventListener('click',e=>{if(e.target.id==='pal')closePal()});
+$('srchBtn').addEventListener('click',openPal);
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+ if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openPal()}
+ else if(e.key==='Escape'){if(!$('pal').hidden)closePal();else hideTip()}
+ else if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&$('pal').hidden){if(e.key==='1')setSpec('ret');else if(e.key==='2')setSpec('prot');else if(e.key==='['||e.key==='-')setLvl(LVL-1);else if(e.key===']'||e.key==='=')setLvl(LVL+1)}});
+
+/* ===== ask claude ===== */
+let SAMPLE=null,DICT=null,CHAT=[],BUSY=false,micBase='';
+const useCap=n=>(window.claude&&typeof claude.use==='function')?claude.use(n).catch(()=>null):Promise.resolve(null);
+useCap('sample').then(s=>{SAMPLE=s;renderAsk()});
+useCap('dictation').then(d=>{DICT=d;if(d){$('micBtn').hidden=false;d.onPartial(({text})=>{$('askIn').value=(micBase?micBase+' ':'')+text});d.onFinal(({text})=>{micBase=(micBase?micBase+' ':'')+text;$('askIn').value=micBase});d.onState(({state})=>$('micBtn').setAttribute('aria-pressed',state==='listening'))}});
+function updAskCtx(){$('askCtx').textContent='Knows your '+M().name+' build and level '+LVL}
+const SUGG=["How big should my pulls be?","What do I do at level "+LVL+"?","Where's my next class quest?","Prot or Ret for questing?"];
+function md(s){let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');let out='',list=null;for(const l of h.split('\n')){const ul=l.match(/^\s*[-•*]\s+(.*)/),ol=l.match(/^\s*\d+[.)]\s+(.*)/);if(ul||ol){const t=ul?'ul':'ol';if(list!==t){if(list)out+=`</${list}>`;out+=`<${t}>`;list=t}out+=`<li>${(ul||ol)[1]}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return out}
+function renderAsk(){const L=$('askLog');
+ if(!SAMPLE&&!CHAT.length){L.innerHTML='<div class="msg a">Ask Claude works when this page is open in Claude. Everything else here works anywhere.</div>';return}
+ L.innerHTML=CHAT.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}${m.err?' err':''}">${m.role==='user'?esc(m.content):md(m.content||'…')}</div>`).join('')+(CHAT.length?'':`<div class="msg a">I can see your <b>${esc(M().name)}</b> build at level <b>${LVL}</b>. Ask me anything while you level.</div><div class="sugg">${SUGG.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
+ linkify(L);L.scrollTop=L.scrollHeight}
+function ctx(){const R=ROT[SPEC],st=s=>s.map((x,i)=>`${i+1}. ${x[0]} (${String(x[1]).replace(/<[^>]+>/g,'')})`).join('\n');const {h,nx}=have();
+ return `BUILD: ${M().name} ${M().split} (${M().role}). LEVEL: ${LVL}. Weapon: ${M().weapon}. Seal: ${M().seal}. Aura: ${M().aura}. Blessing: ${M().bless}.
+${M().note.replace(/<[^>]+>/g,'')}
+EVERY PULL:\n${st(R.op)}\nPRIORITY:\n${st(R.pr)}\nPACKS:\n${st(R.aoe)}\nRULES:\n${RULES[SPEC].map(r=>'- '+r[0]+': '+r[1].replace(/<[^>]+>/g,'')).join('\n')}
+TALENT ORDER: ${TALS[SPEC].map(t=>`${t[0]}-${t[1]} ${t[2]} ${t[3]}`).join('; ')}. Points so far: ${Object.entries(h).map(([k,v])=>k+' '+v).join(', ')||'none'}. Next: ${nx?nx[1]+' at '+nx[0]:'none'}.
+TRAINER: ${TRAIN.map(t=>t[0]+': '+t[1]).join(' | ')}
+CLASS QUESTS: ${CQ.map(q=>`${q[0]}-${q[1]} ${q[2]} (${q[3]}): ${q[4]} Reward ${q[5]}`).join(' | ')}
+ROUTE: ${ROUTE.map(r=>`${r[0]}-${r[1]} ${r[2]} (${r[3]}; ${r[4]})`).join(' | ')}
+TWINK KIT (Blacksmithing 150): ${CRAFT[SPEC].map(c=>`${c[0]} ${c[1]} (${c[3]}, ${c[4]}; ${c[5]})`).join(' | ')}. Legacy Talented ${TAL}/5: talents come ${TAL} levels earlier.
+WEAPONS: ${WEAP[SPEC].map(w=>`${w[0]}-${w[1]} ${w[2]}: ${w[3]}`).join(' | ')}
+STATS: ${STATS[SPEC].chain.join(' > ')}. ${STATS[SPEC].rules.join(' ').replace(/<[^>]+>/g,'')}
+OTHER PAGE TEXT:\n${document.querySelector('.view[data-v="gear"]').innerText.replace(/\n{2,}/g,'\n')}`}
+const SYS=()=>`You are Claude, built into a WoW Forever (Classic-era rules with Forever changes: Seal of Fury, Holy Strike, baseline Consecration capped at 4 full-damage targets, Templar's Bulwark, Shieldsworn) Undead Paladin levelling guide. The player reads you on a second screen while levelling. Answer from the guide data first; use general Classic knowledge only where the guide is silent, and say when something isn't confirmed for Forever. Never invent numbers, quest steps or item names. Be short: 2–6 lines or a few bullets, plain words, spell names exactly as in game, **bold** for key spells. If they should look at a part of the guide, call open_section. To change level, call set_level. To switch build, call set_build. Today is ${new Date().toDateString()}.\n\nTWINK DATA: ${twCtx()}\n\nGUIDE DATA\n${ctx()}`;
+const TOOLS=[
+ {name:'open_section',description:'Show a part of the guide. view: play|talents|level|quests|gear. For play, situation: pull|packs|buffs|rules|macros.',inputSchema:{type:'object',properties:{view:{type:'string',enum:VIEWS},situation:{type:'string',enum:['pull','packs','buffs','rules','macros']}},required:['view']},execute:i=>{if(i.situation){SIT=i.situation;renderPlay()}go(i.view);return {ok:true}}},
+ {name:'set_level',description:'Set the player level (1-60) everywhere in the guide.',inputSchema:{type:'object',properties:{level:{type:'integer',minimum:1,maximum:60}},required:['level']},execute:i=>{setLvl(i.level);return {ok:true,level:LVL}}},
+ {name:'set_build',description:'Switch build: prot (Protection, the player\'s choice) or ret (Retribution, Mobalytics).',inputSchema:{type:'object',properties:{build:{type:'string',enum:SPECS}},required:['build']},execute:i=>{setSpec(i.build);return {ok:true}}}];
+async function ask(q){q=(q||'').trim();if(!q||BUSY)return;
+ if(!SAMPLE){CHAT.push({role:'user',content:q},{role:'assistant',content:'Ask Claude only works when this page is open in Claude.',err:1});renderAsk();return}
+ BUSY=true;$('askIn').value='';micBase='';CHAT.push({role:'user',content:q});const ans={role:'assistant',content:''};CHAT.push(ans);renderAsk();
+ const hist=CHAT.filter(m=>!m.err&&m!==ans).map(m=>({role:m.role,content:m.content}));hist[0]={role:'user',content:SYS()+'\n\nPLAYER: '+hist[0].content};
+ try{const r=await SAMPLE(hist,{cache:false,modelTier:'default',tools:TOOLS,onText:({text})=>{ans.content=text;const last=$('askLog').lastElementChild;if(last){last.innerHTML=md(text);$('askLog').scrollTop=1e9}}});ans.content=r.text||ans.content||'(no answer)'}
+ catch(e){ans.err=1;ans.content=e&&e.code==='not_granted'?'Ask Claude needs your permission to run. Try again and allow it.':e&&e.code==='rate_limited'?'Too many questions at once. Give it a minute.':(e&&e.text)||'Something went wrong. Try again.'}
+ BUSY=false;renderAsk()}
+function toggleAsk(on){const a=$('ask');a.hidden=on===undefined?!a.hidden:!on;$('askBtn').setAttribute('aria-pressed',!a.hidden);if(!a.hidden){renderAsk();$('askIn').focus()}}
+$('askBtn').addEventListener('click',()=>toggleAsk());$('askClose').addEventListener('click',()=>toggleAsk(false));
+$('askGo').addEventListener('click',()=>ask($('askIn').value));
+$('askIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('askIn').value)}});
+$('askLog').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+$('micBtn').addEventListener('click',()=>{if(!DICT)return;if($('micBtn').getAttribute('aria-pressed')==='true'){DICT.stop().catch(()=>{});return}micBase=$('askIn').value.trim();DICT.start().catch(e=>{if(e&&e.code==='not_granted')$('micBtn').hidden=true})});
+
+/* ===== hero scene: parallax + rising motes ===== */
+(()=>{const hero=$('hero'),cv=$('motes'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=0,P=[],raf=0;
+ const lyr=[...hero.querySelectorAll('.lyr')];
+ hero.addEventListener('pointermove',e=>{if(RM)return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;lyr.forEach(g=>{const d=+g.dataset.d;g.style.transform=`translate(${-x*d*1.6}px,${-y*d*.8}px)`})});
+ hero.addEventListener('pointerleave',()=>lyr.forEach(g=>g.style.transform=''));
+ let NARROW=false;const svg=hero.querySelector('svg');
+ function size(){NARROW=innerWidth<=900;svg.setAttribute('preserveAspectRatio',NARROW?'xMaxYMid slice':'xMidYMid slice');const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+ // map scene coords (1200x520, slice) to canvas
+ function map(x,y){const sc=Math.max(W/1200,H/520),ox=NARROW?W-1200*sc:(W-1200*sc)/2,oy=(H-520*sc)/2;return [ox+x*sc,oy+y*sc,sc]}
+ function spawn(){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),green=Math.random()<.12;
+  return green?{x:Math.random()*1200,y:380+Math.random()*80,vx:(Math.random()-.5)*.25,vy:-.08-Math.random()*.12,life:0,max:400+Math.random()*300,s:1.2+Math.random()*1.6,g:1}
+  :{x:880+Math.cos(a)*260*r,y:430+Math.sin(a)*50*r,vx:(Math.random()-.5)*.18,vy:-.35-Math.random()*.7,life:0,max:140+Math.random()*160,s:.8+Math.random()*2.2,g:0}}
+ for(let i=0;i<90;i++){const p=spawn();p.life=Math.random()*p.max;P.push(p)}
+ function tick(){raf=requestAnimationFrame(tick);if(!hero.closest('.view').classList.contains('on'))return;cx.clearRect(0,0,W,H);
+  for(const p of P){p.life++;p.x+=p.vx+Math.sin((p.life+p.x)*.03)*.15;p.y+=p.vy;if(p.life>p.max){Object.assign(p,spawn())}
+   const t=p.life/p.max,al=Math.sin(Math.PI*t)*(p.g?.5:.95),[X,Y,sc]=map(p.x,p.y),rr=p.s*sc*(p.g?2.2:1.4);
+   const gr=cx.createRadialGradient(X,Y,0,X,Y,rr*3);gr.addColorStop(0,p.g?`rgba(167,224,122,${al})`:`rgba(255,240,190,${al})`);gr.addColorStop(.35,p.g?`rgba(120,200,110,${al*.4})`:`rgba(255,200,90,${al*.55})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+   cx.fillStyle=gr;cx.beginPath();cx.arc(X,Y,rr*3,0,7);cx.fill()}}
+ size();addEventListener('resize',size);new ResizeObserver(size).observe(cv);
+ if(!RM)tick();else{for(const p of P){}}
+})();
+
+%TWINKJS%
+
+/* ===== boot ===== */
+renderQuests();renderCheck();linkify(document);
+if(!SITS.some(s=>s[0]===SIT))SIT='pull';
+setSpec(SPEC);
+const hv=(location.hash||'').slice(1);go(VIEWS.includes(hv)?hv:'home');
+}
+</script>
+</body>
+</html>

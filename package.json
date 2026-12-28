@@ -1,0 +1,14 @@
+{
+  "name": "levelling-guides",
+  "private": true,
+  "license": "GPL-3.0",
+  "scripts": {
+    "bundle": "tools/bundle.sh",
+    "build": "python3 tools/build.py",
+    "check": "python3 tools/check.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Priest · Levelling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE: in-game companion for a Troll Priest alt, same shell as the Paladin, Mage and Warlock tools.
+   PICTURE: a Darkspear priest from behind on a Durotar ridge at dusk, golden shield around her, shadow dots crawling into three raiders.
+   COLOUR: Durotar dusk; holy gold accent (Disc), void violet (Shadow), blood rose (PvP). */
+:root{
+ --void:#07050a;--panel:#110d14;--panel2:#1a141f;--line:#2e2533;--line2:#4a3c52;
+ --fg:#f1ebf2;--muted:#ab9fb0;--dim:#776b7c;
+ --holy:#f3d98b;--sh:#b48cff;--ember:#ff8a3d;--ice:#9fe3ff;--gold:#ffc857;--blood:#ff4d6d;
+ --acc:var(--holy);--acc2:#fff3cf;--accGlow:rgba(243,217,139,.28);
+ --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+ color-scheme:dark}
+body[data-spec=shad]{--acc:#b48cff;--acc2:#eadcff;--accGlow:rgba(180,140,255,.30)}
+body[data-spec=pvp]{--acc:#ff7a93;--acc2:#ffd9e0;--accGlow:rgba(255,122,147,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--void);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
+ background-image:radial-gradient(900px 600px at 85% -5%,rgba(255,138,61,.10),transparent 60%),radial-gradient(700px 500px at 0% 20%,var(--accGlow),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(120,60,160,.22),transparent 60%);background-attachment:fixed}
+a{color:var(--ice)}
+h2,h3{font-family:var(--display);text-transform:uppercase;margin:0;line-height:.98;letter-spacing:.02em;text-wrap:balance}
+.app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-columns:84px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "rail main ask"}
+.top{grid-area:top;display:flex;align-items:center;gap:16px;padding:9px 16px;border-bottom:1px solid var(--line);background:rgba(7,5,10,.84);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;flex:none;cursor:pointer}
+.msig{position:relative;width:46px;height:46px;flex:none}
+.msig svg{position:absolute;inset:-7px;width:60px;height:60px;overflow:visible}
+.msig img{position:absolute;inset:9px;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--acc),0 0 18px 5px var(--accGlow);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--acc),0 0 26px 9px var(--accGlow)}}
+.ring1{animation:spin 60s linear infinite;transform-origin:50% 50%}.ring2{animation:spin 38s linear infinite reverse;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bt{display:flex;flex-direction:column}
+.eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember)}
+.bn{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;line-height:.95}
+.bn i{font-style:normal;color:var(--acc)}
+.builds{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}
+.bld{all:unset;cursor:pointer;display:grid;grid-template-columns:34px auto;column-gap:8px;align-items:center;padding:4px 10px 4px 4px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));flex:none}
+.bld:hover{border-color:var(--line2)}.bld:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.bld img{grid-row:1/3;width:34px;height:34px;border-radius:7px;filter:grayscale(.75) brightness(.7);border:1px solid #444}
+.bld .t{font-family:var(--display);font-weight:800;font-size:16px;text-transform:uppercase;line-height:1.05;white-space:nowrap}
+.bld .r{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.bld[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 6px 26px -8px var(--accGlow)}
+.bld[aria-pressed=true] img{filter:none;border-color:var(--acc)}.bld[aria-pressed=true] .t{color:var(--acc2)}
+.tools{display:flex;gap:8px;flex:none;align-items:center}
+.tbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tbtn:hover{border-color:var(--line2);color:var(--fg)}.tbtn:focus-visible{outline:2px solid var(--ember)}
+.tbtn kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:1px 5px;color:var(--dim)}
+.tbtn.ask1{border-color:var(--acc);color:var(--acc2)}.tbtn.ask1[aria-pressed=true]{background:var(--acc);color:#140a16}
+.lvlbox{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:2px 4px;background:var(--panel)}
+.lvlbox button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;font-family:var(--display);font-weight:800;font-size:20px;color:var(--fg)}
+.lvlbox button:hover{background:var(--panel2)}.lvlbox button:focus-visible{outline:2px solid var(--ember)}
+.lvlbox .lv{font-family:var(--display);font-weight:800;font-size:24px;color:var(--gold);min-width:2.1ch;text-align:center;line-height:1}
+.lvlbox small{font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.1em}
+.rail{grid-area:rail;display:flex;flex-direction:column;gap:3px;padding:10px 7px;border-right:1px solid var(--line);background:rgba(7,5,10,.6);overflow-y:auto;scrollbar-width:none}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.rail button:hover{color:var(--fg);background:rgba(255,255,255,.03)}.rail button:focus-visible{outline:2px solid var(--ember)}
+.rail img{width:32px;height:32px;border-radius:8px;filter:grayscale(.85) brightness(.7);border:1px solid #333}
+.rail button[aria-current=page]{background:var(--panel2);color:var(--acc2);box-shadow:inset 3px 0 0 var(--acc)}
+.rail button[aria-current=page] img{filter:none;border-color:var(--acc)}
+main{grid-area:main;overflow:auto;padding:16px 22px 26px;scrollbar-color:var(--line2) transparent}
+.view{display:none;flex-direction:column;gap:14px;max-width:1480px;margin:0 auto}
+.view.on{display:flex;animation:vin .28s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}
+.vh .num{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc)}
+.vh h2{font-size:clamp(24px,2.4vw,34px);font-weight:800;margin-top:2px}
+.vh p{margin:5px 0 0;color:var(--muted);max-width:80ch;font-size:15px}.vh p b{color:var(--fg)}
+.panel{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.k2,.panel>.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ember)}
+.seg{display:inline-flex;gap:3px;padding:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--fg)}.seg button:focus-visible{outline:2px solid var(--ember)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--acc2);box-shadow:inset 0 -2px 0 var(--acc)}
+.cock{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.card .v{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1}
+.card .s{color:var(--muted);font-size:14.5px}.card .s b{color:var(--fg)}
+.card.acc{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.note{border-left:3px solid var(--acc);background:linear-gradient(90deg,var(--accGlow),transparent);padding:11px 15px;border-radius:0 10px 10px 0;font-size:14.5px}
+.note b{color:var(--acc2)}.note.warn{border-left-color:var(--ember);background:linear-gradient(90deg,rgba(255,138,61,.16),transparent)}
+.unv{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ember);border:1px solid var(--ember);border-radius:99px;padding:0 6px;white-space:nowrap;vertical-align:1px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:min(560px,64vh);display:flex;align-items:flex-end;box-shadow:0 30px 80px -30px var(--accGlow),inset 0 0 0 1px rgba(255,255,255,.03)}
+.scene{position:absolute;inset:0}
+.scene svg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px)}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,5,10,.94) 0%,rgba(8,5,10,.72) 32%,rgba(8,5,10,.1) 52%,transparent 62%),linear-gradient(0deg,rgba(8,5,10,.75),transparent 35%);pointer-events:none}
+.lyr{transition:transform .9s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.htxt{position:relative;z-index:2;padding:36px 40px 34px;max-width:620px}
+.hero .kick{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);opacity:0;animation:rise .7s .1s ease forwards}
+.hero h1{font-family:var(--display);text-transform:uppercase;margin:8px 0 0;font-size:clamp(56px,7.4vw,112px);font-weight:800;line-height:.84;letter-spacing:.01em;color:#f6eee6;text-shadow:0 2px 0 #000,0 0 40px var(--accGlow);opacity:0;animation:rise .8s .2s ease forwards}
+.hero h1 span{display:block;text-shadow:none;background:linear-gradient(180deg,#fff 0%,var(--acc) 50%,#6b3a8a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:50ch;margin:16px 0 0;color:#ddd2d6;font-size:17px;opacity:0;animation:rise .8s .35s ease forwards}.hero p b{color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;opacity:0;animation:rise .8s .45s ease forwards}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:#ddd2d6;background:rgba(8,5,10,.55);backdrop-filter:blur(6px)}
+.tag.hot{border-color:var(--acc);color:var(--acc2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;opacity:0;animation:rise .8s .55s ease forwards}
+.cta button{all:unset;cursor:pointer;padding:12px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(8,5,10,.5);backdrop-filter:blur(6px);font-family:var(--display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.05em;transition:transform .15s,border-color .15s}
+.cta button:first-child{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#140a16;border-color:var(--acc);box-shadow:0 8px 30px -8px var(--accGlow)}
+.cta button:hover{transform:translateY(-2px);border-color:var(--acc)}.cta button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.shA{animation:dash 14s linear infinite}.shB{animation:dash 22s linear infinite reverse}
+@keyframes dash{to{stroke-dashoffset:-320}}
+.bubble{animation:bub 3.6s ease-in-out infinite;transform-origin:760px 300px;transform-box:view-box}@keyframes bub{50%{opacity:.75;transform:scale(1.03)}}
+.robe{animation:sway 7s ease-in-out infinite;transform-origin:0 250px;transform-box:view-box}@keyframes sway{50%{transform:skewX(-1.4deg)}}
+.orb{animation:beam 2.2s ease-in-out infinite}@keyframes beam{50%{opacity:.6}}
+.mis{animation:fly 2.4s cubic-bezier(.45,0,.6,1) infinite}
+.mis:nth-of-type(2){animation-delay:-.8s}.mis:nth-of-type(3){animation-delay:-1.6s}
+@keyframes fly{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.dot{animation:dotp 1.8s ease-in-out infinite}.dot:nth-child(2){animation-delay:-.6s}.dot:nth-child(3){animation-delay:-1.2s}
+@keyframes dotp{50%{opacity:.35}}
+.clouds{animation:drift 60s linear infinite alternate}@keyframes drift{to{transform:translateX(-80px)}}
+.dust{animation:drift 40s ease-in-out infinite alternate}.dust.front{animation-duration:28s;animation-direction:alternate-reverse}
+.eyes{animation:blink 5s steps(1) infinite}@keyframes blink{96%{opacity:0}}
+.stars circle{animation:tw 4s ease-in-out infinite}.stars circle:nth-child(3n){animation-delay:-1.3s}
+@keyframes tw{50%{opacity:.25}}
+.hcard{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;align-items:start}
+.hcard img{grid-row:1/4;width:48px;height:48px;border-radius:9px;border:2px solid #555;box-shadow:0 0 0 1px #000}
+.hcard.acc img{border-color:var(--acc)}
+.hcard{transition:transform .15s,border-color .15s}.hcard:hover{transform:translateY(-2px)}
+.jump{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}.jump:hover{border-color:var(--line2)}.jump:focus-visible{outline:2px solid var(--ember)}
+.opener{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 2px}
+.op{text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;text-align:center}
+.op .ic{position:relative;width:52px;height:52px;border-radius:9px;border:2px solid #666;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
+.op .ic img{width:100%;height:100%;border-radius:7px;display:block}
+.op .ic .n{position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#140a16;font-family:var(--mono);font-size:12px;font-weight:700;display:grid;place-items:center}
+.op .l{font-size:12.5px;line-height:1.2;font-weight:600}.op .c{font-size:11.5px;color:var(--muted);line-height:1.2}
+.opa{align-self:center;margin-top:-30px;color:var(--acc);font-family:var(--mono);font-size:15px}
+.prio{display:flex;flex-direction:column;gap:5px}
+.pr{display:grid;grid-template-columns:22px 34px 1fr;gap:9px;align-items:center;background:linear-gradient(90deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.pr .rk{font-family:var(--display);font-weight:800;font-size:20px;color:var(--acc);text-align:center}
+.pr img{width:34px;height:34px;border-radius:7px;border:1px solid #666;display:block}
+.pr .t{font-weight:700;font-size:14.5px;line-height:1.2}.pr .w{font-size:13px;color:var(--muted);line-height:1.3}.pr .w b{color:var(--fg)}
+.pr>span:last-child{display:flex;flex-direction:column;gap:1px}
+.pr.hot{border-color:var(--ember)}.pr.hot .rk{color:var(--ember)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:4px}
+.rule .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.rule .s{font-size:13.5px;color:var(--muted);line-height:1.4}.rule .s b{color:var(--fg)}
+.macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.macro{background:#08060a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.macro .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.macro button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;padding:4px 9px;border:1px solid var(--line2);border-radius:4px;color:var(--acc2)}
+.macro pre{margin:0;padding:12px;font-family:var(--mono);font-size:13px;color:var(--acc2);white-space:pre;overflow-x:auto}
+.fig4{background:#08060a;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fig4 svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+.side .panel{padding:12px;gap:9px}
+.stl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stc{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:3px}
+.stc:hover{border-color:var(--line2)}.stc:focus-visible{outline:2px solid var(--ember)}
+.stc .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.stc .v{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.05;text-transform:uppercase}
+.stc .s{font-size:12.5px;color:var(--muted);line-height:1.3}
+.stc.wide{grid-column:1/-1}.stc.nx{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.glance{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px;margin:0}
+.glance dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:2px}
+.glance dd{margin:0}
+.ktal{display:flex;flex-wrap:wrap;gap:6px}
+.ktal button{all:unset;cursor:pointer;position:relative;width:38px;height:38px;border-radius:7px;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 0 1px #000}
+.ktal button.off{border-color:#444;filter:grayscale(1) brightness(.6)}
+.ktal img{width:100%;height:100%;display:block}
+.ktal .rk{position:absolute;right:1px;bottom:0;font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--gold);text-shadow:0 0 3px #000,0 0 3px #000}
+.phase{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid var(--acc);color:var(--acc2)}
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:linear-gradient(90deg,var(--panel2),var(--panel));border:1px solid var(--acc);border-radius:12px;padding:12px 16px}
+.tt-bar .split{font-family:var(--display);font-weight:800;font-size:38px;color:var(--gold);line-height:1}
+.tt-bar .note2{flex:1 1 320px;font-size:14.5px;color:var(--muted)}.tt-bar .note2 b{color:var(--fg)}
+.tt-bar a{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.tseg{display:flex;flex-direction:column;gap:4px}.tseg .seg button{padding:5px 10px}
+.nextpt{border-left:4px solid var(--ember);padding-left:12px}
+.nextpt .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.nextpt .v{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1.1}
+.trees{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.twin{flex:1 1 320px;max-width:380px;border-radius:10px;border:2px solid #2e2a35;box-shadow:inset 0 0 0 1px #000,0 10px 30px rgba(0,0,0,.45);overflow:hidden;background:#0c0a0e}
+.twin-h{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:linear-gradient(#251d2b,#140f18);border-bottom:1px solid #2e2a35}
+.twin-h b{font-family:var(--display);font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#f0e2f6}
+.twin-h span{font-family:var(--mono);font-size:13px;color:#f0e2f6}
+.tgrid{position:relative;display:grid;grid-template-columns:repeat(4,64px);grid-auto-rows:86px;column-gap:14px;justify-content:center;padding:16px 10px 6px}
+.twin.d .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(230,220,180,.20),transparent 70%),linear-gradient(#15131a,#09080c)}
+.twin.h .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(255,200,90,.22),transparent 70%),linear-gradient(#171208,#0b0805)}
+.twin.s .tgrid{background:radial-gradient(120% 90% at 50% 0%,rgba(150,90,230,.28),transparent 70%),linear-gradient(#120a1c,#07050c)}
+.twin-f{display:flex;justify-content:space-between;padding:8px 14px;font-family:var(--mono);font-size:12px;color:#cdbcd8;background:#110d15;border-top:1px solid #2e2a35}
+.slot{position:relative;align-self:start;justify-self:center;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;z-index:1}
+.ico{position:relative;width:52px;height:52px;border-radius:6px;border:2px solid #4a4a4a;box-shadow:inset 0 0 0 1px #000,0 2px 6px rgba(0,0,0,.6);filter:grayscale(1) brightness(.55);background:#111}
+.ico img{width:100%;height:100%;border-radius:4px;display:block}
+.rkb{position:absolute;right:-8px;bottom:-8px;font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 4px;border-radius:3px;background:#000;border:1px solid #444;color:#9a9a9a;line-height:1.2}
+.lbl{font-size:10.5px;line-height:1.15;text-align:center;color:#8a8f99;max-width:76px}
+.slot.skip{opacity:.35}.slot.skip .lbl{color:#5a5f68;text-decoration:line-through}
+.slot.plan .ico{filter:grayscale(.3) brightness(.85);border-color:#2d5c8f;border-style:dashed}.slot.plan .lbl{color:#b9c6d6}
+.slot.part .ico{filter:none;border-color:#3fd43f}.slot.part .rkb{color:#3fd43f;border-color:#3fd43f}
+.slot.full .ico{filter:none;border-color:#f2c94c}.slot.full .rkb{color:#f2c94c;border-color:#f2c94c}
+.slot.part .lbl,.slot.full .lbl{color:#eee}
+.slot.next .ico{filter:none;border-color:var(--ember);animation:pls 1.4s ease-in-out infinite}.slot.next .lbl{color:var(--ember);font-weight:600}
+@keyframes pls{50%{box-shadow:0 0 0 5px rgba(255,138,61,.35)}}
+.slot.sel .ico{outline:2px solid var(--ice);outline-offset:3px}
+.slot:focus-visible{outline:none}.slot:focus-visible .ico{outline:3px solid var(--ember);outline-offset:3px}
+.arrow-v{position:relative;justify-self:center;width:8px;z-index:0;pointer-events:none}
+.arrow-v::before{content:"";position:absolute;left:2px;top:56px;bottom:16px;width:4px;background:#5a5a5a;border-radius:2px}
+.arrow-v::after{content:"";position:absolute;left:-3px;bottom:6px;border:7px solid transparent;border-top:10px solid #5a5a5a;border-bottom:0}
+.arrow-v.on::before{background:#3fd43f}.arrow-v.on::after{border-top-color:#3fd43f}
+.tinfo{background:#0c0a0e;border:1px solid #2e2a35;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;max-width:776px;margin:0 auto;width:100%}
+.tinfo .t{font-family:var(--display);font-weight:800;font-size:22px;color:#f0e2f6;text-transform:uppercase}
+.tinfo .r{font-family:var(--mono);font-size:12px;color:var(--acc)}.tinfo .d{color:#ddd8e6}.tinfo .w{font-size:13px;color:var(--muted)}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.node{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:4px solid #cfc6a8;border-radius:6px;padding:8px 11px}
+.node .lv{font-family:var(--mono);font-size:11.5px;color:var(--muted)}.node .n{font-weight:600;font-size:14px}
+.node.h{border-left-color:#e8b04a}.node.s{border-left-color:#9a6be0}.node.flex{border-left-style:dashed}
+.node.big{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(255,200,87,.12),var(--panel))}.node.big .n{color:var(--gold)}
+.node.resp{border-left-color:var(--ember);background:linear-gradient(90deg,rgba(255,138,61,.14),var(--panel));grid-column:span 2}.node.resp .n{color:var(--ember)}
+.node.done{opacity:.5}.node.now{box-shadow:inset 0 0 0 1px var(--ember)}
+.lvrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lvbig{font-family:var(--display);font-weight:800;font-size:72px;line-height:.8;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:-3px 2px 0 var(--ember)}
+.slider{flex:1 1 280px;display:flex;flex-direction:column;gap:4px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.cv{display:flex;align-items:center;gap:10px}
+.ci{flex:none;width:40px;height:40px;border-radius:6px;border:2px solid #4a4a4a;overflow:hidden;background:#111;display:grid;place-items:center}
+.ci img{width:100%;height:100%;display:block}.ci.tal{border-color:#3fd43f}.ci.q2{border-color:#1eff00}.ci.q3{border-color:#0070dd}.ci.q4{border-color:#a335ee}
+.route{display:flex;flex-direction:column;gap:6px}
+.band{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.band .lv{font-family:var(--display);font-weight:800;font-size:22px;color:var(--gold);line-height:1}
+.band .z{font-weight:600}.band .d{font-size:13.5px;color:var(--muted)}
+.band.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.check{display:grid;grid-template-columns:1fr;gap:5px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
+.ck .lv{font-family:var(--mono);font-size:11px;color:var(--gold);display:block}
+.ck .t{font-size:14px}.ck.done{opacity:.45}.ck.done .t{text-decoration:line-through}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.lv{font-family:var(--mono);color:var(--gold);white-space:nowrap}td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+a.q1{color:#fff}a.q2{color:#1eff00}a.q3{color:#4fa3ff}a.q4{color:#c77dff}
+.qc{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.qc img{width:44px;height:44px;border-radius:8px;border:2px solid #666}
+.qc.best img{border-color:var(--acc)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;padding:5px 10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.chip.top{background:var(--acc);color:#140a16;border-color:var(--acc)}
+.chain .ar{color:var(--ember);font-family:var(--mono)}
+ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14.5px;color:var(--muted)}ul.tight b{color:var(--fg)}
+.spl{color:var(--fg);text-decoration:underline dotted color-mix(in srgb,var(--acc) 70%,transparent);text-underline-offset:3px;cursor:help}
+.trn s{color:var(--dim)}.trn .sk{font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:99px;padding:0 5px;margin-left:4px}
+.trn .mv{font-family:var(--mono);font-size:10px;color:var(--ember)}
+.foot{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}.foot a{color:var(--muted)}
+.wtip{position:fixed;z-index:60;width:max-content;max-width:300px;background:rgba(12,8,18,.97);border:1px solid #8c8ca6;border-radius:6px;padding:9px 12px;box-shadow:0 0 0 1px #000,0 8px 24px rgba(0,0,0,.6);pointer-events:none;font-size:13.5px;line-height:1.35;display:flex;flex-direction:column;gap:3px}
+.wtip[hidden]{display:none}
+.wtip .tt-ic{display:flex;gap:9px;align-items:center}.wtip .tt-ic img{width:34px;height:34px;border-radius:5px;border:1px solid #666}
+.wtip .tt-n{font-size:16px;font-weight:700;color:#fff}
+.wtip .tt-r{color:#fff;font-size:12.5px}.wtip .tt-d{color:#ffd100}
+.wtip .tt-b{color:#3fd43f;font-family:var(--mono);font-size:12px;margin-top:3px}.wtip .tt-b.skip{color:#9a9a9a}
+.wtip .tt-why{color:var(--acc2);font-size:12.5px;border-top:1px solid #2a2a40;padding-top:5px;margin-top:3px}
+.pal{position:fixed;inset:0;z-index:80;background:rgba(4,2,6,.6);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding-top:10vh}
+.pal[hidden]{display:none}
+.palb{width:min(640px,94vw);background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--acc);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.palb input{all:unset;padding:14px 16px;font-size:17px;border-bottom:1px solid var(--line);color:var(--fg)}
+.palr{overflow:auto;padding:6px}
+.palr button{all:unset;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px}
+.palr button[aria-selected=true],.palr button:hover{background:rgba(255,255,255,.06)}
+.palr img{width:32px;height:32px;border-radius:6px;border:1px solid #444}
+.palr .n{font-weight:600}.palr .d{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palr .ty{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.palr .empty{padding:14px;color:var(--muted);font-size:14px}
+.flash{animation:flash 1.6s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--acc),0 0 30px var(--accGlow)}}
+.ask{grid-area:ask;width:390px;border-left:1px solid var(--line);background:rgba(12,8,16,.95);display:flex;flex-direction:column;min-height:0}
+.ask[hidden]{display:none}
+.askh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.askh .t{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1}.askh .s{font-size:12px;color:var(--muted)}
+.askh button{all:unset;cursor:pointer;margin-left:auto;color:var(--muted);font-size:18px;padding:4px 8px}
+.askl{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--panel2);border:1px solid var(--line2)}
+.msg.a{align-self:flex-start;background:rgba(0,0,0,.35);border:1px solid var(--line);white-space:normal}
+.msg.a p{margin:0 0 7px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:4px 0 7px;padding-left:20px}.msg.a b{color:var(--acc2)}
+.msg.err{border-color:var(--blood);color:#ffb3c0}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{all:unset;cursor:pointer;font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.3)}
+.sugg button:hover{border-color:var(--acc)}
+.askf{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.askf textarea{flex:1;resize:none;min-height:40px;max-height:140px;background:#08060a;border:1px solid var(--line2);border-radius:10px;color:var(--fg);font:inherit;font-size:16px;padding:9px 11px}
+.askf textarea:focus{outline:none;border-color:var(--acc)}
+.askf button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--acc2);font-size:17px;flex:none}
+.askf button.send{background:var(--acc);color:#140a16;border-color:var(--acc)}
+.askf button[aria-pressed=true]{background:var(--blood);color:#fff}
+.askf button[hidden]{display:none}
+.asknote{font-size:11.5px;color:var(--dim);padding:0 12px 10px}
+@media(max-width:900px){.hero{display:block;min-height:0}.scene{position:relative;height:300px}.scene svg{inset:0;width:100%;height:100%}.scrim{background:linear-gradient(0deg,var(--void),transparent 45%)}.htxt{padding:0 18px 22px;margin-top:-40px}.hero h1{font-size:58px}}
+@media(max-width:1180px){.cock,.two{grid-template-columns:1fr}.side{position:static}.cols3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "main" "rail"}
+ .rail{flex-direction:row;overflow-x:auto;border-right:0;border-top:1px solid var(--line);padding:5px 6px}
+ .rail button{flex:1 0 58px;padding:6px 2px;font-size:9px}.rail img{width:26px;height:26px}
+ .rail button[aria-current=page]{box-shadow:inset 0 3px 0 var(--acc)}
+ .top{flex-wrap:wrap;gap:8px 10px;padding:8px 10px}.eyebrow{display:none}.bn{font-size:21px}
+ .builds{order:3;flex-basis:100%}.tbtn .lbl,.tbtn kbd{display:none}
+ .ask{position:fixed;inset:0;width:auto;z-index:70}
+ .cols3,.cols2,.grid3,.macros{grid-template-columns:1fr}main{padding:12px 12px 20px}
+ .band{grid-template-columns:60px minmax(0,1fr)}.band .d:last-child{grid-column:2}
+ .node.resp{grid-column:auto}
+}
+@media(max-width:420px){.tgrid{grid-template-columns:repeat(4,58px);column-gap:12px}.slot{width:58px}.ico{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+%TWINKCSS%
+</style>
+</head>
+<body data-spec="disc">
+<div class="app">
+
+<header class="top">
+  <a class="brand" href="#home" data-go="home" aria-label="Priest levelling, home">
+    <span class="msig" aria-hidden="true"><svg viewBox="0 0 100 100"><g class="ring1" fill="none" stroke="var(--holy)" stroke-opacity=".6"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43" stroke-width="2" stroke-dasharray="1 5"/></g><g class="ring2" fill="none" stroke="var(--acc)" stroke-opacity=".85"><path d="M50 12 83 69H17z" stroke-width="1.3"/><path d="M50 88 17 31h66z" stroke-width="1.3"/><circle cx="50" cy="50" r="30" stroke-width="1.2" stroke-dasharray="6 6"/></g></svg><img id="coreImg" src="" alt=""></span>
+    <span class="bt"><span class="eyebrow">WoW Forever · Troll · 1–60</span><span class="bn">Priest <i>Levelling</i></span></span>
+  </a>
+  <div class="builds" id="builds" role="group" aria-label="Choose your build"></div>
+  <div class="tools">
+    <div class="lvlbox" role="group" aria-label="Your level"><button type="button" id="lvDn" aria-label="Level down">−</button><span style="display:flex;flex-direction:column;align-items:center"><small>LEVEL</small><span class="lv" id="lvTop">10</span></span><button type="button" id="lvUp" aria-label="Level up">+</button></div>
+    <label class="tbtn" title="Legacy perk: Talented gives talent points earlier"><span class="lbl">Talented</span> <select id="talSel" aria-label="Legacy Talented rank" style="all:unset;cursor:pointer;color:var(--gold);font-family:var(--display);font-weight:800;font-size:18px"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <button type="button" class="tbtn" id="srchBtn" aria-label="Search"><span aria-hidden="true">⌕</span><span class="lbl">Search</span><kbd>/</kbd></button>
+    <button type="button" class="tbtn ask1" id="askBtn" aria-pressed="false"><span aria-hidden="true">✦</span><span class="lbl">Ask Claude</span></button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Sections">
+  <button type="button" data-go="home"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6y8L6fpl1pFve6Ku21ZAtvFsEQiUDngfe6966AaNFHayW85DiclGLY+bPHGfrVjRIdINgtxpThbUplV6BVA6j0zXPeOvEItLJLWNZDLdHYiRkB1QYDOD0BweCe/0r0IKVeSpxPBjSjhYSqT3uZGl+EPBln4uju9Hln82BmjVvPDo0mDlTxwevFdq+ktdzrKp8s9XJGfwxXkVwq6FDHqFla6nD5rYuPNwBgcAn5QCc4IIOeo716tY+KLefwi+qzMA0Q2yBT1bA5HsQc/QrXRisLKnyuHoVg8XDEt6WsQ6v4T8FalfLNrej2F5dJGE82dV3bRkgHj3oryjxjrniufxVLJpEUX2baAN5GQRnOaKxWX8yu2etCSaR1/w3m1O5W4hazkjtBYxpEZB8rbcZ/MGuf8XLqEnjG3ur2Np0lZQY4yF2FeWiBJAGRkjkdeOleo6RrNhf2/2HQGQLEg2yYyvp+PTpWd400EXelSXEMUjSoA+1MEoVO5Xx3ZT+YBFa4GuqVW0luedmdJ1YXieW+JFs9E8LvfXUeoQ2cMS7zLIHQgH5cjP+1tAA57Y5zo/BPS9YvfC2o+I/EE6wafq7Ys7KQHiJTxJz2bdkevXoeON0jw1r3xW8fx6NrE8z+F9GmL3YOVS4c5JTI6kkjA/hXJ6lc+8a5pcklpDa2T/ZFhj8uJFxtxjgegHTgewHFejja6ilhr673PKwFN4de1qO4Lo+guNz31oxJzkHPWivK9Y17UbLWp7SDSLkJE23dHbuwb/a4HBPoeaK8p+2TsmezHF6aQ/E6T4B3Ju/hZZalJFGs72UcjFRgFioJP613NrdSOLueXEjMApD5IxkDpRRXHNvnR2Na2KoWHS9Zt7LT7eG2guEmnkSNcbpC+S3rkkk/Un1NbQP2vTtsvXB5HXiiirk27N7nBVhF05Jo+XvjN8YvFfgX4gwaPolvpTW72Mc7NdWxkcsWdeu7phRRRRXWmckErH/2Q==" alt="">Home</button>
+  <button type="button" data-go="play"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCD4D6fc+KNAsG1WC6vm2KVMzbl7cYbsCO5PXI7V6V44+Ovwn+Esz6PqLzaxrcAy+naOglaDIzh3baijGTjOQB0pnwv16ws9A1LVWvPNs7Sza8kjT5TEu0cKBj0OPwr5en+FXjPxn4F1/4m+DrK0XQEuJ1bSZrphJLCozLPvZgWI5yCfUAEcV+BYXLsNm+Y1sRmEnGmmkleybfRv/hvU/TM2nOaVOm/dikvnY950X9rb4ReNETT9S0fXtDlZhGZpLdbiCIMcBmZGLDJIHQ8kVzHxN8G2ul+GLnxd4Okt9Wsb0lpX3/aIbhHByhxwQCAOmVJBBBAI8G8C/DXW/GvjO08FeFtHt7Z70eTqmqMxuvsUOQXYgttAXjGACTgbgeR9N/CLwnc+DNP8bfDbVdU0681i0MM8dxbzs7PA2VUtGw/dnBQ45OWAyeo9TNMvwGRz9tl1Rpxs5Qbv7t7X8vvHk2KrYKcqNV6PR7219T5s0DV/Eb6bILH4V2F8izMrTQedarkAcFI5FXIGOcZPck0V6Lq3j/VvDviPUNLjWO98u4bc90jSupGBtyZBxwOMcZor7uhmtSdOMoxVmj2cRwVN1G1UVj2r4O6vour+BLmSbw61otzAbG4iCk70YAHIHXqOOOtcHr3wQl+FHwue7h+IGsx3OqX0enODKIrJg5IBZerADJyWxg9CKrfCX4leJPCmky3PibSZrdLiQInnwmPMpJzgEZPA5x0wM4yM9p8TdI1j4qeGhe6LfoNKkntYbi1nKqYSol3vCc53kSYAAJYvgdOPy6KxWAzSpRqS5KM5LXSSdul3sc2MoWxSq09Iab9bWOJNr4b8P8Axy8NQ/D7XINH+0ifw/fX8bqxkkhfaZ3PCln4OMMCenTI9F0vwDpnwo8V+LPHM/im98QaprUPlbroAO4UkuDg45ZVA44A9a8c8B/AOaPW9HlurfVdHljniL38+U2+aruWKP8AKWBjEJwc5kBxwAPU/jbrkenWcWn3N3DNNHZktdghMkAhn9OWP51vm9X2mIp4LC1eZTVpu3vNJ3Svrp8ycuwccViqcK6so6vr872Pm7Wm1XW9futQLDTy8hBikXBbB+8M8kH1NFQ/8JD4dhd01PULPz8522splVB2BY9W9ccUV+m4ai4UoxUdkfRV8ZgPaO1f8TK+E2tX974j1XQ9SkF/Y26NcQxXOX2SiVF3g5znDHPrn2FfSGhTS68mpeDdSkeTTLe4821AYh7Z0O5GQ57HswIPQgiiivA4lpQWM0S01+ff1PnsnnKplV5u9k99epc8DaHYWHgTUrxhNe3Avmt4pbyQymBUdnXyx0Q5nk6DnPrzXgvxU8SaofE0FoZI/JvJVimQxg5QOAVBPIB74NFFedlEVLNXzK5eBqTjl2Jszwqxs7e4hdpkLENgHcRxtB7fU0UUV+spaH5FKTvuf//Z" alt="">Play</button>
+  <button type="button" data-go="talents"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4Qvbie6uXeRi7En+dd38HPCdr4i+Jmj/2zpt/eaMLyOO5WzA3knJCgkj+7z7AmuOu7a5tNQF3HGwCMGBxkf54r6b/AGZ/GWj+H/Eg1GNBHbSmNNQs8BgCPuTJnkEZYHHYmuLiqtWwNGbUNXszhzLEToU/Uyf2mfhx45PxW8Q+O28N3b+GriOK4iv4SBEsWxY1VgOhVhjGOevvWp+xx4Mudb8SeILm7tI5NJnsntJkmTh885AIOcY7elfavxL8UfDO8+BGtaE3inQWEtnIY7aS8jcs4Uuq+Xnc3IHygEnoATgV8/8A7N/xC+GXhHRfFWsJf29pdvButdAhkaScwW6KGJJGCzPIz8fw5PRGx4NTGVpYRYNS1sveXnb8TjqYhumqSe6vdHyV4jguPBvjXWfDujanPFYWt9Mluslz5beWGIUsFwM7QMkdTmil+I2uN4z+J2seJpbK1ga9uGl8lEO1BnhRjsBiiv0XA4Gq8NTcpa2X5HpU6lRxRBfQ+TpkxTGNhJVhkEc5/SsKC51HRSdU0S+uLYuoCmNtpA6EGto3CT6LK33vkYKuenB/xrjItSmGy2ZgIs8lvQ19hxU8GlCnVjzKcV0W/wAz1cXThNJTWljVPifX7xolkvDM00v/AC3USZc8ZO7I79ccdRyKu6D4p8R6X4lW4hnh+WKW3nUQRhZIHBSRfu91DKD1GePWsNlQQnZgmAnDL+eataXLJLDMpHLAEH8W/qa+UwGT4TEYuNGSVuyX9a6HlQoU17qRZvLmaW+lkhKRqzE7eXx+L7j0x3oqCRo0kILY5zzRX084KjL2cIaLQ6VBJWRu6Ht+3JGyKyMWUq3IIxWL4x0uz07VWWzj8pSuSoORRRXZm0IzyBTmrtS3e/Q6Kzbiinp8KHw9fzMCzqygEk+oqbRH/fWabRjY/Pc/Mxoor5Thyco5hQlF2f8Aw5xw+IWbM0zO7NnJHB96KKK9XHVZvETbk92bn//Z" alt="">Talents</button>
+  <button type="button" data-go="level"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDA8G/D/wAH+F/h1H4y8VLBqbX0KpDG2S7uRk9TyS2TntyeM4HoOjeCvh7rOmW2r23hmy8i6jV49yEFQQfl69cijQdAsvE37PukaVekIGtVaOXA/dPyNy1DpnifStC8U6d4P0iBH0uENA9ySSzTAckdgNwxz614NSclJ3Z72Ewk6yahG9lc3Jvhr4HKDZ4XsMjrhSf61Hc/DXwLHBmPwtYEIN5Ij6BRuI5JGcA1uaj4jstO8R6dorpJJeXrHaqEDbgEjPtxUWoa9aWevWdhLJhPM8sqnVyxwc+3OKUeaUZSu7JGVWm6fLzRtc+Nvitb6dD8Srr/AIR+2hsLB0V44I2AAznnp1opPjZ4XvtL+Ld1YLLHJFFEixNnGV5/+vRXVRqJwTbOKcZcz0Prf4eZ/wCFQaDgkH7LHzjOOTXA+NNAm0XxINWtVK2l1K0sbKMCKQYYqfqQx/CvQPhyD/wqHQuuRZqcDgnrxzXEtPf+O/GsenMXtLKB2cwj/lmi9WbtuJ4/GuKu/eZ9jwxNwrOpK3Il719uV7/Mk0bVJrf7T4v1N1uNYu1a2sYx8xhQEo0hHYdRz+FdZ4e8K3tvdprWuoq3DKDbWbnLnI/1jg/dX0BxziufmW0+Gdzbzm0l1W8M5FvdTqNlvHknKD+KT5iQDwCAa7DW/GGj+GrKDUtVe6Et4GnEePMmlPfJ6A88nI9AMV1SqxjS5Irc8jMKFarJYyWlPaPoj5h/aGLT/Gy5eA/J9liH3wPWis349ayb74nWupWNjM1vd6XbTphN2Mg5GRx1BoqoUrRSPGn8T1G+H/jl490bw5b6NaXNmba1iAj8yHc2Pm6nPNWrb41eNNM1HUNUsjp8dxdyL5p+z8HC5xjPqKKKzau9TanOShNJ9CXVfjT4z1u3S21H+z5Y1lWZB5BGxvb5qzdZ+LfizxRf6e2sCwlFtIQirCVBGRwfm5HFFFNJXIrVZvD0ouTscN4p8S6n4o8QNf6g0cTxILeOO2BjREUnAC596KKK9CK0MZbn/9k=" alt="">Level</button>
+  <button type="button" data-go="quests"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4JZ3llaR2Z3ck88kk9+lfoD4I0fwh4d/Z+8EaT4k8KaBrl19gNxdNfWUUrRiTfOVLyn5dqs2TxgKcc4r5L+B3wz0/4k+Nbu21i+ls9NsIVupjCoJl/eKvl5P3dw3c9sZ9j9NeKNR0PU7jWIHurlraGJoLCOeR5mfYgA3M+d3zCNhu3fM3OTk15WZYh6Rhue7lGFjJudRaGXq/wb/Z18UTz32nxatojygyBNJuRJDHzg4SRCRjIBA6ZHtXM3X7GJ1KzN94S+IUE0Eg3RJqdg8RYf76liendVFdPZNM+hf2BbGOG81K5it7hRhh9oV3EkqkEBcl4+3IVsgY4+kLGSGw0a1sIf8AV28SwqBzgKMDP4ZFcCxlaHU9CvgqEnoj4AvP2f8A456Dql1pun6JPdwRyki5srmNopf9pdxBwfcCivvabUQ0xz5hI44kKfoKK9OGLk4pnjzwcVJo+SvgfoLaD8H7y8jl+yaprqs/nN1jjGVT9CW/4GPStG70+e1sLWG/sZriO1PyXVjNucgvuIZT1OQp49KrS6zb6dpVvp08Eq26BIYjGpdUUDABxyOg59qbaXjBdmma4q5YlQu1snGeOe3X8K86o/aTk2ephZKlBRWxe8Na7a2XiWXX5ba7aKxURWUAUea8rZO9u2QPNJP9cV6vpPxG07VnEMF03n4JKk4bjnlevrXndt4rMcMV1L4f3qzZM0IBIbLbhgZJPQ9O9QS3nh3X71HmM9ndtkBwDEzc5GcCsZQudLqKex7CddO8knOehCls/iKK8ysNM1XTrU29hrxitixeOOYlmQHsT+v40V1Qi0kcFVrnZ5Ra6/fXVyscixAG3DEqD1AJz1rRs4IdS0mGe6iUuXOSg2fyoorqcVyy0Oag3dFK41K70K6mj05/Ljbny2+ZQfYGuieaS706CV2KOyCQtH8p3Z60UVzVYx5NjsqaNWOS1vxbr1lq720V6WRBgGRQx/Oiiit6aXKjzpt8zP/Z" alt="">Quests</button>
+  <button type="button" data-go="gear"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAAkACQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4p0yylvLjzJSzNIxO7J5OevTpwa+lfgB8K5fFviiW5v8ATbS70+K3aFZpCAIn3KqkKOSevP8A9avD/CEl3pXiWzOqaeJnsypW2uo/lYbiwDDuOSfxr69+CusaT4Yibxj4j1Ww0jStXmkgj02zdo7h8SopdEVQSisV3FTwG56187nGIlGHLF6fmfIZjOpUrqlf3er8j6F8O6FaeC/B09tp8RtYS3lwwwOQWZQAS2P4yVPA4AAA7lvOPjV8W9e8Ealoug6JBBqGqxqktzLcOzrHI4IUBFIOcnIJ/wBnrjFa+ta/fQaKviLw7qrDSJbYy2MN0ok2KgOZELEnEhIwWY8DOOa8B0VL3UPiRrfi/XpluLCzxezyXOXEjJIuyIDuS2F5PHJ7GvhsFOrUqyU2/I48fj1Rj7Kj06lr4uXup3/ji0l1Saxt7sabbiWBz88TkF3RiWGWDMworwfxX42vL3xXd3k915skzl2Z1DHJJ7/r9SaK+4o05qCOmjXxDhFnJ+E77V/EXja1indrq7uJUgjaQZJ+b5VIPUV9C3beFdf0LU/Evi6fxCur6BpE8dgEdfJnLyyCNH3IwBDyBGC7Qm0nBOWXxPwFp0XhC90HxTrFysUd2BcwxqMtDF5xjErZBzzHLwOfkPTrXr3irUtQ+Gfjq88UWcCaroOpTNLpt3cTCfyxIMvZSpIGBVNzcFRkDed5KVz5ovaYhRht0/VH06wdOLc6uifQ63wofGmv/Ba61PxjqWseHfCVsypH50cczTxs5XAYMhSIEhRyQSw2ggGsPxz4rkk0AeHvh5LPD4djBSaEyDdcSZyxlJI3nOCM5ABHIwFHn3xE+M91rHhez8DabqaXWgaaIBbtHEbZZXWLa5aPjILMxBbnpwK5y88eaj4MzpzXGna5Bdqt5uRiAjMBuU8d8D8qyw+Wzm/a2s77eR8nisolUr3p/D2PN9YvGl1eUzZRgdu0nBHtRWZqN/JqGq3F9IsW+aQu2BxknJxntRX1EKVoq59dSoqMFFrY9KuLh9Sg0n7SCLeO1vF+yRuyxMkG6VIyAchfnKnBB2gDIPNcLq+u6pfkJd3ckkaHMcRJ2Rb/AJiEXooyegoorCEI8z0LxCTqK5kmeRpFyR1xTXYncpAwCcUUV2SWqBJCxxpJGGdcmiiirOtLQ//Z" alt="">Gear</button>
+</nav>
+
+<main id="main">
+
+<section class="view" data-v="home" aria-label="Overview">
+  <div class="hero" id="hero">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0612"/><stop offset=".38" stop-color="#2a1022"/><stop offset=".66" stop-color="#6b2a1c"/><stop offset=".84" stop-color="#b8582a"/><stop offset="1" stop-color="#3a1a10"/></linearGradient>
+          <radialGradient id="hSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd59a" stop-opacity=".85"/><stop offset=".3" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hShield" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity=".05"/><stop offset=".75" stop-color="#f3d98b" stop-opacity=".12"/><stop offset=".93" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hVoid" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9d6ff" stop-opacity=".85"/><stop offset=".35" stop-color="#a36bff" stop-opacity=".5"/><stop offset=".75" stop-color="#5a2a9a" stop-opacity=".2"/><stop offset="1" stop-color="#3a1a6a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hBloom" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#b48cff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="hRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1838"/><stop offset=".6" stop-color="#170c1f"/><stop offset="1" stop-color="#0b0610"/></linearGradient>
+          <linearGradient id="hTrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7822f"/><stop offset=".5" stop-color="#ffe7a3"/><stop offset="1" stop-color="#a7822f"/></linearGradient>
+          <linearGradient id="hGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1c12"/><stop offset="1" stop-color="#0d0605"/></linearGradient>
+          <filter id="hGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="hSoft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+          <filter id="hRim" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <symbol id="hBrute" viewBox="0 0 60 84"><path d="M30 6c8 0 13 6 12 13l-1 5c10 3 16 12 18 23l-6 3-6-10 1 40h-9l-4-22-4 22h-9l1-40-6 10-6-3c2-11 8-20 18-23l-1-5C17 12 22 6 30 6zM22 10l-7-6 3 9zM38 10l7-6-3 9z"/></symbol>
+          <symbol id="hMesa" viewBox="0 0 300 140"><path d="M0 140V64l14-6 8-30 10-4 6-10 44-4 8 10 6 18 22-2 10 14 18 8 14-4 6-30 8-6 40-6 10 4 6 24 14 10 18 2 12 20 10 8 4 74z"/></symbol>
+          <symbol id="hBolt" viewBox="-12 -12 24 24"><circle r="11" fill="url(#hBloom)"/><circle r="3.6" fill="#f3e8ff"/><path d="M-7 0q3.5-5 7 0t7 0" fill="none" stroke="#b48cff" stroke-width="1.6"/></symbol>
+        </defs>
+
+        <g class="lyr" data-d="2">
+          <rect x="-60" y="-40" width="1320" height="600" fill="url(#hSky)"/>
+          <g fill="#fff" class="stars"><circle cx="80" cy="40" r="1.1"/><circle cx="170" cy="96" r=".8"/><circle cx="260" cy="30" r="1.3"/><circle cx="340" cy="76" r=".7"/><circle cx="430" cy="24" r="1"/><circle cx="700" cy="50" r=".7"/><circle cx="1060" cy="30" r="1"/><circle cx="1130" cy="90" r=".8"/><circle cx="1180" cy="44" r="1.2"/><circle cx="960" cy="18" r="1"/></g>
+          <circle cx="1010" cy="330" r="220" fill="url(#hSun)"/>
+          <circle cx="1010" cy="336" r="44" fill="#ffcf8a" opacity=".9"/>
+          <g class="clouds" fill="#2a1020" opacity=".8" filter="url(#hSoft)"><ellipse cx="880" cy="230" rx="200" ry="14"/><ellipse cx="300" cy="150" rx="220" ry="16"/><ellipse cx="1120" cy="190" rx="140" ry="10"/></g>
+        </g>
+
+        <g class="lyr" data-d="5">
+          <g fill="#4a1d14"><use href="#hMesa" x="-40" y="230" width="420" height="160"/><use href="#hMesa" x="760" y="250" width="460" height="150" transform="translate(1980 0) scale(-1 1)"/><use href="#hMesa" x="420" y="270" width="300" height="120"/></g>
+        </g>
+
+        <g class="lyr" data-d="9">
+          <path d="M-60 372c120-26 240-30 360-18s200 10 300-6 220-12 320 4 180 10 280-6v190H-60z" fill="#2c130d"/>
+          <g fill="#160806"><path d="M470 360v-80l-6-4 30-24 30 24-6 4v80z"/><path d="M500 252l-2-30M486 262l-16-20M514 262l16-20" stroke="#160806" stroke-width="4"/><path d="M1060 366v-60l-5-3 24-20 24 20-5 3v60z"/></g>
+        </g>
+
+        <g class="dust" opacity=".5" filter="url(#hSoft)"><ellipse cx="300" cy="392" rx="320" ry="26" fill="#7a3a22"/><ellipse cx="1000" cy="398" rx="300" ry="24" fill="#7a3a22"/></g>
+
+        <g class="lyr" data-d="14">
+          <path d="M-60 410c160-14 340-16 560-10s420 6 760-4v190H-60z" fill="url(#hGround)"/>
+          <ellipse cx="1090" cy="432" rx="190" ry="40" fill="url(#hVoid)" opacity=".55"/>
+          <g fill="#140a10" stroke="#c9a0ff" stroke-width="1.6" filter="url(#hRim)">
+            <use href="#hBrute" x="1000" y="370" width="50" height="70"/>
+            <use href="#hBrute" x="1066" y="384" width="54" height="76"/>
+            <use href="#hBrute" x="1140" y="374" width="46" height="66"/>
+          </g>
+          <g fill="#ffb36b" class="eyes"><circle cx="1020" cy="382" r="1.6"/><circle cx="1030" cy="382" r="1.6"/><circle cx="1088" cy="397" r="1.7"/><circle cx="1099" cy="397" r="1.7"/><circle cx="1158" cy="386" r="1.5"/><circle cx="1167" cy="386" r="1.5"/></g>
+          <g fill="#b48cff"><circle class="dot" cx="1026" cy="404" r="5" opacity=".9"/><circle class="dot" cx="1093" cy="420" r="6" opacity=".9"/><circle class="dot" cx="1163" cy="406" r="5" opacity=".9"/></g>
+          <g fill="none" stroke="#b48cff" stroke-width="1.3" opacity=".7"><path class="shA" d="M1012 420q14-30 30-4M1078 438q16-34 34-4M1150 424q12-28 28-4" stroke-dasharray="3 6"/></g>
+          <ellipse cx="760" cy="452" rx="230" ry="46" fill="url(#hBloom)" opacity=".7"/>
+          <g fill="none" stroke="#f3d98b" stroke-linecap="round">
+            <ellipse class="shA" cx="760" cy="452" rx="170" ry="34" stroke-width="2" stroke-dasharray="2 13" opacity=".9"/>
+            <ellipse class="shB" cx="760" cy="452" rx="140" ry="27" stroke-width="1.2" stroke-dasharray="24 9 4 9" opacity=".7"/>
+          </g>
+        </g>
+
+        <g class="lyr" data-d="18">
+          <use class="mis" href="#hBolt" width="26" height="26" x="-13" y="-13" style="offset-path:path('M830 230 C 930 150, 1000 200, 1026 400')"/>
+          <use class="mis" href="#hBolt" width="26" height="26" x="-13" y="-13" style="offset-path:path('M830 230 C 960 120, 1070 180, 1093 414')"/>
+          <use class="mis" href="#hBolt" width="26" height="26" x="-13" y="-13" style="offset-path:path('M830 230 C 990 140, 1140 200, 1163 402')"/>
+        </g>
+
+        <g class="lyr old3d" data-d="22">
+          <g transform="translate(760 112) scale(.74)">
+            <ellipse class="bubble" cx="0" cy="250" rx="190" ry="300" fill="url(#hShield)" stroke="#ffe7a3" stroke-opacity=".35" stroke-width="2"/>
+            <g filter="url(#hGlow)" opacity=".6" fill="#b48cff"><path d="M-60 250C-110 340-130 440-160 560H160C130 440 110 340 60 250z"/><path d="M-34 150c0-60 68-60 68 0l6 60H-40z"/></g>
+            <g class="robe"><path d="M-60 250C-110 340-130 440-160 560H160C130 440 110 340 60 250z" fill="url(#hRobe)" stroke="#c9a0ff" stroke-width="1.8" filter="url(#hRim)"/>
+              <path d="M-26 290c-12 90-24 170-36 270M24 290c12 90 24 170 40 270M-2 300c-2 100 0 180 2 260" stroke="#000" stroke-opacity=".45" stroke-width="5" fill="none"/>
+              <path d="M-150 540C-110 530 110 530 150 540" stroke="url(#hTrim)" stroke-width="5" fill="none"/>
+              <path d="M-4 250v290M4 250v290" stroke="url(#hTrim)" stroke-width="3" opacity=".8"/></g>
+            <g fill="#150b1c" stroke="#c9a0ff" stroke-width="1.6" filter="url(#hRim)">
+              <path d="M-36 212c-4-56 8-96 36-118 28 22 40 62 36 118-24 14-48 14-72 0z"/>
+              <path d="M-34 118 -96 92 -40 132z"/><path d="M34 118 96 92 40 132z"/>
+              <path d="M-14 96c-2-28 4-50 14-66 10 16 16 38 14 66z" fill="#3a1630"/>
+              <path d="M-66 262c-14-34 10-52 50-44l8 34c-20 12-40 14-58 10z"/><path d="M66 262c14-34-10-52-50-44l-8 34c20 12 40 14 58 10z"/>
+              <path d="M56 250 96 200l18 10-34 56z"/>
+              <path d="M-56 254-96 300l14 12 40-44z"/>
+            </g>
+            <path d="M-36 206c22 10 50 10 72 0" stroke="url(#hTrim)" stroke-width="3" fill="none"/>
+            <g>
+              <path d="M-90 520-112 60" stroke="#2a1d10" stroke-width="9" stroke-linecap="round"/><path d="M-90 520-112 60" stroke="#ffe7a3" stroke-width="1.3" stroke-opacity=".6"/>
+              <path d="M-128 70c-8-26 4-44 16-52 12 8 24 26 16 52M-112 18v-14" fill="none" stroke="#ffe7a3" stroke-width="3"/>
+              <circle class="orb" cx="-112" cy="42" r="80" fill="url(#hBloom)"/>
+              <circle cx="-112" cy="44" r="10" fill="#f3e8ff"/><circle cx="-112" cy="44" r="17" fill="none" stroke="#b48cff" stroke-width="2" opacity=".8"/>
+            </g>
+            <g class="orb"><circle cx="132" cy="188" r="70" fill="url(#hBloom)"/><circle cx="132" cy="188" r="9" fill="#f3e8ff"/>
+              <circle cx="132" cy="188" r="22" fill="none" stroke="#c9a0ff" stroke-width="1.4" stroke-dasharray="4 6"/></g>
+          </g>
+        </g>
+
+        <g class="dust front" opacity=".35" filter="url(#hSoft)"><ellipse cx="600" cy="500" rx="700" ry="30" fill="#4a2018"/></g>
+      </svg>
+      <canvas id="motes"></canvas>
+      <div class="scrim"></div>
+    </div>
+    <div class="htxt">
+      <div class="kick">WoW Forever · Darkspear · Horde · 1–60</div>
+      <h1>Priest <span>to 60</span></h1>
+      <p id="hLede"></p>
+      <div class="tags" id="hTags"></div>
+      <div class="cta"><button type="button" data-go="play">Start playing <span aria-hidden="true">→</span></button><button type="button" data-go="level">Where am I?</button><button type="button" data-go="gear">Twink kit</button></div>
+    </div>
+  </div>
+  <div class="grid3" id="hCards"></div>
+</section>
+
+<section class="view" data-v="play" aria-label="Play">
+  <div class="vh"><div><span class="num" id="pNum"></span><h2 id="pTitle"></h2><p id="pLede"></p></div>
+    <div class="seg" id="sit" role="group" aria-label="Situation"></div></div>
+  <div class="cock">
+    <div class="panel" id="fight"></div>
+    <aside class="side">
+      <div class="panel"><span class="k">Where you are</span><div class="stl" id="status"></div></div>
+      <div class="panel"><span class="k">This build</span><dl class="glance" id="glance"></dl><div class="ktal" id="ktal"></div></div>
+      <div class="panel"><span class="k" id="figK"></span><div class="fig4" id="fig"></div><span style="font-size:13px;color:var(--muted)" id="figT"></span></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" data-v="talents" aria-label="Talents">
+  <div class="vh"><div><span class="num">TALENTS · <span id="tLvl"></span></span><h2 id="tTitle"></h2><p>Set your level at the top. Green is spent, gold is maxed, orange is your next point. The Shadow build never respecs; the Disc builds switch to full Shadow once they have 31 points (<b>Shadowform</b>).</p></div></div>
+  <div class="tt-bar" id="tbar"></div>
+  <div class="trees" id="trees"></div>
+  <div class="tinfo" id="tinfo" aria-live="polite"></div>
+  <div class="panel"><span class="k">Point by point · click a level to jump</span><div class="tl" id="tl"></div></div>
+</section>
+
+<section class="view" data-v="level" aria-label="Level plan">
+  <div class="vh"><div><span class="num">LEVEL PLAN</span><h2>Where am I?</h2><p>Drag to your level. The cards, talents and Play view all follow it.</p></div></div>
+  <div class="panel">
+    <div class="lvrow"><span class="lvbig" id="lvBig">10</span>
+      <div class="slider"><label for="lvl" class="k2">Your level</label><input id="lvl" type="range" min="1" max="60" value="10"><div class="ticks"><span>1</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span></div></div></div>
+    <div class="grid3" id="cards"></div>
+    <div id="nextTxt" style="font-size:14px;color:var(--muted)"></div>
+  </div>
+  <div class="cols2">
+    <div class="panel"><span class="k">Route · level bands, not a script</span><div class="route" id="route"></div>
+      <a href="https://www.wowhead.com/forever/world-map" style="font-size:13px">Open the WoW Forever world map on Wowhead ↗</a></div>
+    <div class="panel"><span class="k">Ding checklist <span id="prog" style="color:var(--gold)"></span></span><div class="check" id="check"></div></div>
+  </div>
+  <div class="panel"><span class="k">Trainer · what to buy for this build</span>
+    <div style="font-size:14px;color:var(--muted)" id="trnSum"></div>
+    <div class="tbl"><table class="trn"><thead><tr><th>Lv</th><th>Buy</th><th>Skip for this build</th><th style="text-align:right">Cost</th></tr></thead><tbody id="trnT"></tbody></table></div>
+    <span style="font-size:12.5px;color:var(--dim)">Costs from Wowhead's Forever trainer data, before reputation discounts. Skips follow Toleduck's list (Mobalytics). Talent spell ranks you can't use until the respec move to the respec row.</span></div>
+</section>
+
+<section class="view" data-v="quests" aria-label="Class quests">
+  <div class="vh"><div><span class="num">CLASS QUESTS · DARKSPEAR PRIEST</span><h2>Ur'kyo, Valley of Spirits</h2><p>Your priest trainer is <b>Ur'kyo</b> in Orgrimmar's Valley of Spirits. Troll priests get two racial spells from short quests, an early robe, and a strong level-50 chain.</p></div></div>
+  <div class="grid3" id="qcards"></div>
+  <div class="panel"><span class="k">Chain details</span><div class="tbl"><table><thead><tr><th>Lv</th><th>Quest</th><th>Start</th><th>Steps</th><th>Reward</th></tr></thead><tbody id="qtable"></tbody></table></div></div>
+  <div class="note warn"><b>Source:</b> Icy Veins' Forever priest class quest page. Quest starts and rewards are not checked in game. <span class="unv">CHECK IN GAME</span></div>
+</section>
+
+<section class="view" data-v="gear" aria-label="Gear and professions">
+  <div class="vh"><div><span class="num">GEAR · TWINK KIT · TAILORING</span><h2 id="gTitle"></h2><p id="gLede"></p></div></div>
+  <div class="cols3">
+    <div class="panel"><span class="k">What to look for</span><div class="chain" id="gchain"></div><ul class="tight" id="grules"></ul></div>
+    <div class="panel"><span class="k">Wand & weapon path</span><div class="tbl"><table><thead><tr><th>Lv</th><th>Item</th><th>From</th></tr></thead><tbody id="gweap"></tbody></table></div></div>
+    <div class="panel"><span class="k">Twink kit · send from your main</span><ul class="tight">
+      <li><b>Skinning Knife + Fiery Weapon</b> for levels 1–4: the usual alt twink (and a Shadow Team member's tip on the Priest Discord). At ~5 DPS with Fiery it loses to the wand from level 5, so mail it to the next alt then.</li>
+      <li><b>Lesser Magic Wand</b> at 5 and <b>Greater Magic Wand</b> at 13: any enchanter makes both. The wand is your main damage until Shadowform.</li>
+      <li><b>Enchant Boots – Minor Speed</b> as early as you can wear boots. Toleduck calls the speed huge before your mount.</li>
+      <li>Spirit and Intellect enchants on chest and bracers: Spirit is this build's top stat.</li>
+      <li>Full bags, a stack of First Aid cloth, and <b>Spirit smoothies</b> (Cooking, +5% kill XP).</li>
+      <li>Gold for the <b>mount at 40</b> and the respec. Toleduck's whole guide is built around a mount at 40, not 42–47.</li></ul></div>
+  </div>
+  <div class="panel" id="tailor"><span class="k">Tailoring kit · to 150 · Shadow set</span>
+    <div style="font-size:14px;color:var(--muted)">Forever's new BoP <b>Shadow</b> pieces add Shadow damage plus Stamina and Intellect. Mind Blast, Shadow Word: Pain, Death and Gravestone Scepter all deal Shadow damage, so the set fits both phases.</div>
+    <div class="tbl"><table><thead><tr><th>Lv</th><th>Craft</th><th>Slot</th><th>Stats</th><th>Skill</th><th>Pattern</th></tr></thead><tbody id="ctable"></tbody></table></div>
+    <ul class="tight">
+      <li><b>Bind on Pickup:</b> the Shadow pieces only work if this priest is the tailor. The <b>Pristine</b> versions (healing) are the healer option for dungeon-heavy levelling.</li>
+      <li><b>Jim'bek</b>, a tailor in the Barrens, sells the Shadow patterns for <b>30 Merchant's Favor</b> each (Wowhead: Shadow Boots and Shadow Gown confirmed). Same Durotar Supply and Logistics camp as the Blacksmithing plans.</li>
+      <li><b>Merchant's Favor:</b> fill <b>Waylaid Crates</b> (mob drops from level 10, or the AH) and hand them to <b>Dokimi</b> at the camp. The first one starts a Shipping Label quest worth 50 Favor.</li>
+      <li><b>Filigreed</b> patterns are world and dungeon drops. Buy them on the AH if they're cheap; the plain versions are almost as good a few levels later.</li>
+      <li><b>Black Slippers</b> (trainer, skill 150): the level-30 Shadow boots.</li>
+    </ul></div>
+  <div class="cols3">
+    <div class="panel"><span class="k">Second profession</span><ul class="tight">
+      <li><b>Not picked yet.</b> Tailoring levels off the cloth you loot anyway. <span class="unv">YOUR CALL</span></li>
+      <li><b>Enchanting:</b> disenchant the greens Tailoring makes. Saves trips if your main does not enchant.</li>
+      <li><b>Herbalism or Skinning:</b> gold while you level. Toleduck's pick for a first character.</li>
+      <li><b>Cooking</b> and <b>First Aid</b> either way: healing potions are made with First Aid in Forever, and smoothies give the XP buff.</li></ul></div>
+    <div class="panel"><span class="k">Troll perks</span><ul class="tight">
+      <li><b>Hex of Weakness</b> (10, quest): −20% healing on the target and less melee attack power. The Priest Discord rates it as the good Horde racial.</li>
+      <li><b>Shadowguard</b> (20): shadow charges that hit attackers back.</li>
+      <li><b>Rapid Regeneration:</b> 50% health over 6 sec, 3-minute cooldown. A free First Aid that works in Shadowform.</li>
+      <li><b>Berserking:</b> +10% cast and attack speed for 15 sec, including your wand.</li>
+      <li><b>Beast Slaying:</b> +5% damage to beasts. Great in Stranglethorn.</li></ul></div>
+    <div class="panel"><span class="k">Mana & food</span><ul class="tight">
+      <li><b>Five-second rule:</b> stop casting at 20–30% health and wand the mob down. Mana regen picks up 5 sec after your last cast.</li>
+      <li><b>Spirit smoothies</b> (Cooking, Merchant's Favor recipes): Venomous 1, Slimy 5, Mrrggl Smrrthle 15, Calcified 25, Spicy 35, Wicked 45.</li>
+      <li><b>Student Fodder</b> from the sleeping-bag chain (from 14, Barrens): 500 health and 900 mana.</li>
+      <li>Skip mana potions: drink a First Aid health potion and stop casting for ~10 sec instead.</li></ul></div>
+  </div>
+  <footer class="foot">Built 5 Dec 2026. Sources: <a href="https://mobalytics.gg/wow-forever/classes/toleduck-priest-leveling-guide">Toleduck's Priest Leveling Guide 1–60 (Mobalytics creator, updated 4 Dec)</a>: all three talent orders, rotations and skip list. <a href="https://www.icy-veins.com/wow-forever/priest-class-quests">Icy Veins priest class quests</a>. Wowhead Forever trainer data, talent and item tooltips. Warcraft Priests Discord #forever (5 Dec): no Forever levelling pins; it points to the Priest Classic and Shadow Priest Classic servers, <b>not yet checked</b>. Lines marked <span class="unv">OUR PICK</span> are our own choices. Route bands are not tested in game.</footer>
+</section>
+
+</main>
+
+<aside class="ask" id="ask" hidden aria-label="Ask Claude">
+  <div class="askh"><span style="display:flex;flex-direction:column"><span class="t">Ask Claude</span><span class="s" id="askCtx"></span></span><button type="button" id="askClose" aria-label="Close">✕</button></div>
+  <div class="askl" id="askLog" aria-live="polite"></div>
+  <div class="askf"><textarea id="askIn" rows="1" placeholder="Ask about pulls, talents, quests…"></textarea><button type="button" id="micBtn" aria-label="Speak" aria-pressed="false" hidden>🎙</button><button type="button" class="send" id="askGo" aria-label="Send">➤</button></div>
+  <div class="asknote">Claude answers from this guide, your build and your level. Nothing is saved.</div>
+</aside>
+</div>
+
+<div class="pal" id="pal" hidden><div class="palb" role="dialog" aria-label="Search"><input id="palIn" placeholder="Search spells, talents, quests, sections…" autocomplete="off"><div class="palr" id="palR" role="listbox"></div></div></div>
+<div class="wtip" id="tip" role="tooltip" hidden></div>
+
+<script>%HERO3D%</script>
+<script>
+{
+const ICONS=%ICONS%;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PHC={};
+function PH(n){if(PHC[n])return PHC[n];const s=String(n||'?');const c=/shadow|void|death|plague/.test(s)?['#3a1a6a','#c9a0ff']:/holy|light|heal|renew|power|fortitude|penance/.test(s)?['#6b5418','#ffe7a3']:['#3a3020','#ffd98a'];
+ const w=s.replace(/^(spell|ability|inv|classicon|racial|achievement|trade)_/,'').replace(/^(arcane|nature|holy|shadow|frost|fire|magic|misc|racial|priest)_/,'');
+ const L=(w[0]||'?').toUpperCase();
+ return PHC[n]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${c[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${c[0]}"/></radialGradient></defs><rect width="40" height="40" fill="url(#g)"/><circle cx="20" cy="20" r="13" fill="none" stroke="${c[1]}" stroke-opacity=".5"/><text x="20" y="26" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="17" text-anchor="middle" fill="#fff">${L}</text></svg>`)}
+const IC=n=>ICONS[n]||PH(n);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(_){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+document.querySelectorAll('.rail img').forEach(im=>{if(!im.getAttribute('src'))im.src=PH(im.dataset.ic||'')});
+
+/* ===== spells (Wowhead Forever tooltips, rank 1) ===== */
+const SP={
+ "Smite":[585,"spell_holy_holysmite","Level 1 · 1.5 sec cast","Holy damage. Your only attack until the first wand at 5."],
+ "Shadow Word: Pain":[589,"spell_shadow_shadowwordpain","Level 4 · instant","Shadow damage over 18 sec (24 with Improved Shadow Word: Pain). Dots tag mobs instantly."],
+ "Power Word: Shield":[17,"spell_holy_powerwordshield","Level 6 · instant · 4 sec cooldown","Absorbs damage for 30 sec. While it holds, damage doesn't push your casts back. Weakened Soul: no new shield for 15 sec."],
+ "Mind Blast":[8092,"spell_shadow_unholyfrenzy","Level 10 · 1.5 sec cast · 8 sec cooldown","Shadow damage with high threat. Your opener from 10."],
+ "Renew":[139,"spell_holy_renew","Level 8 · instant","Heals over 15 sec. Rank 1 is cheap and still scales until about 30–40."],
+ "Lesser Heal":[2050,"spell_holy_lesserheal","Level 1 · 1.5 sec cast","Small heal. Forever raised its spell power scaling to 71.4%: a great cheap downrank."],
+ "Inner Fire":[588,"spell_holy_innerfire","Level 12 · 10 min","Armour buff with 20 charges; each melee hit uses one. A shield up saves charges."],
+ "Power Word: Fortitude":[1243,"spell_holy_wordfortitude","Level 1 · 1 hour","Raises Stamina. Buff everyone you pass."],
+ "Psychic Scream":[8122,"spell_shadow_psychicscream","Level 14 · 30 sec cooldown","Up to 2 nearby enemies flee for 8 sec. Damage may break it."],
+ "Devouring Plague":[2944,"spell_shadow_devouringplague","Level 20 · instant · 24 sec cooldown","Disease: Shadow damage over 24 sec that heals you. Baseline for every race in Forever."],
+ "Fear Ward":[6346,"spell_holy_excorcism","Level 20 · 3 min cooldown","The next Fear on the target fails. Baseline in Forever."],
+ "Flash Heal":[2061,"spell_holy_flashheal","Level 20 · 1.5 sec cast","Fast, expensive heal."],
+ "Holy Fire":[14914,"spell_holy_searinglight","Level 20 · 3.5 sec cast","Holy damage plus a burn. Only Smite builds want it."],
+ "Shadow Word: Death":[1309595,"spell_shadow_demonicfortitude","Level 32 · instant · 18 sec cooldown","Big Shadow hit. If it doesn't kill, you take backlash equal to 30% of your maximum health."],
+ "Dispel Magic":[527,"spell_holy_dispelmagic","Level 18 · instant","Removes 1 magic effect (2 at rank 2, level 36) from a friend, or a buff from an enemy."],
+ "Cure Disease":[528,"spell_holy_nullifydisease","Level 14 · instant","Removes 1 disease."],
+ "Fade":[586,"spell_magic_lesserinvisibilty","Level 8 · 30 sec cooldown","Drops your threat for 10 sec. Rank 1 is enough."],
+ "Heal":[2054,"spell_holy_heal","Level 16 · 3 sec cast","Bigger, slower heal."],
+ "Mind Soothe":[453,"spell_holy_mindsooth","Level 20 · instant","Shrinks a humanoid's aggro range by 10 yards. Toleduck: worth buying."],
+ "Shoot":[5019,"ability_shootwand","Wand · 30 yd","Attack with your wand. Your main damage while levelling, and free under the five-second rule."],
+ "Hex of Weakness":[9035,"spell_shadow_fingerofdeath","Troll · level 10 (quest)","Reduces the target's melee attack power and the healing it receives by 20% for 2 min."],
+ "Shadowguard":[18137,"spell_nature_lightningshield","Troll · level 20 (quest)","Shadows strike attackers for Shadow damage, 3 charges, 10 min."],
+ "Berserking":[20554,"racial_troll_berserk","Troll racial · 3 min cooldown","+10% casting and attack speed for 15 sec. Speeds up your wand too."],
+ "Rapid Regeneration":[1260270,"ability_racial_regeneratin","Troll racial · 3 min cooldown","Channel: regenerate 50% of your maximum health over 6 sec. Moving, acting or damage cancels it."],
+ "Beast Slaying":[20557,"inv_misc_pelt_bear_ruin_02","Troll racial · passive","+5% damage against Beasts."],
+ "Mind Flay":[15407,"spell_shadow_siphonmana","Talent · 3 sec channel","Shadow damage over 3 sec and a 50% slow. Weak until Improved Mind Flay."],
+ "Shadowform":[15473,"spell_shadow_shadowform","Talent · 31 Shadow points","+10% Shadow damage, Shadow spells cost 50% less, Shadow crits hit harder, 15% less physical damage taken. No healing spells in form."],
+ "Vampiric Embrace":[15286,"spell_shadow_unsummonbuilding","Talent · 30 sec cooldown","Your party heals for 10% of your Shadow damage; you get double."],
+ "Penance":[402174,"spell_holy_penance","Talent · Discipline · 12 sec cooldown","Holy bolts every second for 2 sec: damage on an enemy, or your best single-target heal."],
+ "Silence":[15487,"spell_shadow_impphaseshift","Talent · 45 sec cooldown","Silences the target for 5 sec. Use it on casters."],
+ "Inner Focus":[14751,"spell_frost_windwalkon","Talent · 3 min cooldown","Your next spell costs no mana and gains 25% crit chance."],
+ "Divine Spirit":[14752,"spell_holy_divinespirit","Level 30 · 1 hour","Raises Spirit. Baseline in Forever."],
+ "Prayer of Mending":[401859,"spell_holy_prayerofmendingtga","Talent · Holy","A bouncing heal. Holy only."],
+ "Renew (Rank 1)":[139,"spell_holy_renew","Rank 1 · 30 mana","Cheap heal over time."]
+};
+
+/* ===== talent trees (layout Mobalytics/wowsims, max-rank text from Wowhead Forever) ===== */
+const TREES={
+ d:{name:"Discipline",t:[
+ ["Power in Light",1,1,5,"Smite and Penance deal 10% more damage to targets with your Holy Fire or Shadow Word: Pain.","spell_holy_searinglight",1309969],
+ ["Wand Specialization",1,2,2,"Wand damage +25%.","inv_wand_01",14524],
+ ["Twin Disciplines",1,3,5,"Damage and healing of your instant spells +5%.","spell_holy_sealofvengeance",1225132],
+ ["Silent Resolve",2,1,3,"Spell threat −30%; Stun, Fear and Silence durations on you −15%.","spell_nature_manaregentotem",14523],
+ ["Holy Precision",2,2,3,"Holy spell hit +18%.","spell_holy_divineillumination",1309957],
+ ["Mental Strength",2,3,5,"Total Intellect +10%.","spell_nature_enchantarmor",18551],
+ ["Martyrdom",2,4,2,"After a crit against you: no pushback and +20% interrupt resistance for 6 sec.","spell_nature_tranquility",14531],
+ ["Mental Agility",3,1,3,"Smite, Holy Fire and instant spells cost 10% less.","ability_hibernation",14520],
+ ["Inner Focus",3,2,1,"Next spell is free and gains 25% crit chance.","spell_frost_windwalkon",14751],
+ ["Improved Power Word: Shield",3,3,3,"Power Word: Shield absorbs 20% more.","spell_holy_powerwordshield",14748],
+ ["Meditation",3,4,3,"50% of your mana regeneration continues while casting.","spell_nature_sleep",14521],
+ ["Improved Inner Fire",4,1,3,"Inner Fire armour +45% and +12 charges.","spell_holy_innerfire",14747],
+ ["Improved Mana Burn",4,2,2,"Mana Burn casts 1 sec faster.","spell_shadow_manaburn",14750],
+ ["Soul Warding",4,3,1,"Power Word: Shield cooldown −4 sec and cost −15%.","spell_holy_pureofheart",402000,"Improved Power Word: Shield"],
+ ["Penance",5,2,1,"Holy bolts every second for 2 sec: damage on an enemy or healing on an ally.","spell_holy_penance",402174],
+ ["Renewed Hope",5,3,5,"Heals on targets with Weakened Soul gain 10% crit and shorten Weakened Soul by 5 sec.","spell_holy_holyprotection",425280,"Soul Warding"],
+ ["Divine Aegis",6,3,3,"Critical heals leave a shield for 15% of the heal.","spell_holy_devineaegis",431622],
+ ["Power Infusion",7,2,1,"Target's spell damage and healing +20% for 15 sec.","spell_holy_powerinfusion",10060,"Penance"]]},
+ h:{name:"Holy",t:[
+ ["Twilight Focus",1,1,3,"70% chance not to lose cast time when damaged.","spell_holy_healingfocus",14913],
+ ["Improved Renew",1,2,3,"Renew heals 15% more.","spell_holy_renew",14908],
+ ["Holy Specialization",1,3,5,"Holy spell crit +5%.","spell_holy_sealofsalvation",14889],
+ ["Spell Warding",2,2,5,"Spell damage taken −10%.","spell_holy_spellwarding",27900],
+ ["Divine Fury",2,3,5,"Smite, Holy Fire, Heal and Greater Heal cast 0.5 sec faster.","spell_holy_sealofwrath",18530],
+ ["Holy Nova",3,1,1,"Holy damage to nearby enemies and a small party heal. No threat.","spell_holy_holynova",15237],
+ ["Blessed Recovery",3,2,3,"After a crit or a big hit, heal 25% of the damage over 6 sec.","spell_holy_blessedrecovery",27811],
+ ["Inspiration",3,4,3,"Critical heals raise the target's armour by 25%.","spell_holy_layonhands",14892],
+ ["Holy Reach",4,1,2,"Smite and Holy Fire range, and Prayer of Healing and Holy Nova radius +20%.","spell_holy_purify",27789],
+ ["Improved Healing",4,2,3,"Heals, Penance and Prayer of Mending cost 15% less.","spell_holy_heal02",14912],
+ ["Searing Light",4,3,2,"Holy damage +5%; Holy Fire ticks can make Holy Nova free.","spell_holy_searinglightpriest",14909,"Divine Fury"],
+ ["Holy Binding",4,4,1,"Flash Heal on others also heals you for 50%.","spell_holy_blindingheal",1328569],
+ ["Litany of Light",5,1,2,"Alternating heal spells refunds 10% of base cost.","inv_scroll_07",1317006],
+ ["Spirit of Redemption",5,2,1,"On death, heal for free for 15 sec.","inv_enchant_essenceeternallarge",20711],
+ ["Spiritual Guidance",5,3,5,"Healing +25% and spell damage +8% of your Spirit.","spell_holy_spiritualguidence",14901],
+ ["Spiritual Healing",6,3,3,"Healing +10%.","spell_nature_moonglow",14898],
+ ["Prayer of Mending",7,2,1,"A heal that jumps between party members up to 5 times.","spell_holy_prayerofmendingtga",401859,"Spirit of Redemption"]]},
+ s:{name:"Shadow",t:[
+ ["Shadow Focus",1,1,5,"Shadow spell hit +5%.","spell_shadow_burningspirit",15260],
+ ["Blackout",1,2,5,"Shadow damage spells have a 10% chance to stun for 3 sec.","spell_shadow_gathershadows",15326],
+ ["Spirit Tap",1,3,5,"After a kill: Spirit +100% for 15 sec, and 50% of mana regen continues while casting.","spell_shadow_requiem",15270],
+ ["Improved Mind Blast",2,1,5,"Mind Blast cooldown −2.5 sec.","spell_shadow_unholyfrenzy",15273],
+ ["Improved Shadow Word: Pain",2,3,2,"Shadow Word: Pain lasts 6 sec longer.","spell_shadow_shadowwordpain",15275],
+ ["Shadow Reach",2,4,2,"Offensive Shadow spell range +20%.","spell_shadow_chilltouch",17322],
+ ["Improved Psychic Scream",3,2,2,"Psychic Scream cooldown −4 sec.","spell_shadow_psychicscream",15392,"Blackout"],
+ ["Mind Flay",3,3,1,"Channel Shadow damage over 3 sec and slow the target 50%.","spell_shadow_siphonmana",15407],
+ ["Improved Mind Flay",3,4,2,"Each Mind Flay tick deals 35% more than the last.","spell_shadow_soulleech_2",1225139,"Mind Flay"],
+ ["Dark Inspiration",4,1,5,"Mind Blast and full Mind Flays raise your party's Spirit by 15% for 10 sec.","spell_warlock_demonsoul",1326159],
+ ["Vampiric Embrace",4,2,1,"Party heals for 10% of your Shadow damage; you get double.","spell_shadow_unsummonbuilding",15286],
+ ["Shadow Weaving",4,3,3,"Shadow hits stack +3% Shadow damage taken, up to 5 times.","spell_shadow_blackplague",15257],
+ ["Silence",5,1,1,"Silence the target for 5 sec.","spell_shadow_impphaseshift",15487],
+ ["Devouring Contagion",5,3,2,"Devouring Plague costs 50% less and jumps to 2 nearby enemies when its target dies.","spell_shadow_devouringplague",1309950],
+ ["Early Demise",6,1,2,"Shadow Word: Death crit +30% on targets under 20% health.","spell_shadow_demonicfortitude",1310076],
+ ["Darkness",6,3,5,"Shadow damage +10%.","spell_shadow_twilight",15259],
+ ["Shadowform",7,2,1,"+10% Shadow damage, Shadow spells cost 50% less, bigger Shadow crits, −15% physical damage taken. No healing in form.","spell_shadow_shadowform",15473,"Vampiric Embrace"]]}};
+const findT=nm=>{for(const k in TREES){const t=TREES[k].t.find(x=>x[0]===nm);if(t)return [k,t]}return [null,null]};
+const SPI=n=>{const s=SP[n];if(s)return IC(s[1]);const t=findT(n)[1];return t?IC(t[5]):PH(n)};
+
+/* ===== builds: phase 1 (10 to the respec), phase 2 (full Shadow, 51 points) ===== */
+const X=(arr)=>arr.flatMap(([n,c])=>Array(c).fill(n));
+const P_DISC=X([["Wand Specialization",2],["Twin Disciplines",5],["Mental Strength",3],["Meditation",3],["Inner Focus",1],["Mental Agility",3],["Improved Power Word: Shield",3],["Penance",1],["Spirit Tap",5],["Twilight Focus",3],["Shadow Focus",2]]);
+const P_PURE=X([["Spirit Tap",5],["Improved Shadow Word: Pain",2],["Shadow Reach",2],["Shadow Focus",1],["Mind Flay",1],["Improved Mind Flay",2],["Shadow Focus",2],["Vampiric Embrace",1],["Shadow Weaving",3],["Shadow Focus",1],["Silence",1],["Devouring Contagion",2],["Shadow Focus",1],["Improved Mind Blast",1],["Early Demise",2],["Darkness",3],["Shadowform",1],["Darkness",2],["Wand Specialization",2],["Twilight Focus",3],["Twin Disciplines",5],["Mental Strength",3],["Meditation",3],["Inner Focus",1],["Mental Strength",1]]);
+const P_SH1=X([["Wand Specialization",2],["Twin Disciplines",5],["Mental Strength",3],["Meditation",3],["Inner Focus",1],["Spirit Tap",5],["Improved Shadow Word: Pain",2],["Shadow Focus",1],["Shadow Reach",2],["Mind Flay",1],["Improved Mind Flay",2],["Shadow Focus",2],["Vampiric Embrace",1],["Shadow Focus",1]]);
+const P_S40=X([["Spirit Tap",5],["Improved Shadow Word: Pain",2],["Shadow Focus",3],["Mind Flay",1],["Improved Mind Flay",2],["Shadow Reach",2],["Vampiric Embrace",1],["Shadow Weaving",3],["Improved Mind Blast",1],["Devouring Contagion",2],["Silence",1],["Shadow Focus",2],["Darkness",5],["Shadowform",1],["Twilight Focus",3],["Twin Disciplines",5],["Mental Strength",5],["Meditation",3],["Inner Focus",1],["Mental Agility",3]]);
+const P_PVP=X([["Spirit Tap",5],["Improved Shadow Word: Pain",2],["Shadow Reach",2],["Shadow Focus",1],["Mind Flay",1],["Improved Mind Flay",2],["Shadow Focus",2],["Vampiric Embrace",1],["Shadow Weaving",3],["Blackout",1],["Silence",1],["Devouring Contagion",2],["Blackout",2],["Darkness",5],["Shadowform",1],["Twilight Focus",3],["Twin Disciplines",5],["Martyrdom",1],["Silent Resolve",3],["Holy Precision",1],["Meditation",3],["Inner Focus",1],["Blackout",2],["Dark Inspiration",1]]);
+const META={
+ pure:{name:'Shadow 10–60',short:'Shadow',role:'Fastest solo',split:'15/3/33',icon:'spell_shadow_requiem',p1:P_PURE,p2:null,
+  title:'Shield, dot, flay, wand',lede:'<b>Spirit Tap</b> from {T:Spirit Tap}, <b>Mind Flay</b> from {T:Mind Flay}, no respec. <b>Power Word: Shield</b> right before the pull, dots, two or three <b>Mind Flay</b>s while the shield holds, then wand.',
+  use:'Solo questing with few breaks: Spirit Tap after every kill',weapon:'Wand (Gravestone Scepter at 18), Shadow staff',aoe:'Devouring Plague spread from {T:Devouring Contagion}',
+  hl:'Twicks\' Verified Shadow guide: <b>Spirit Tap</b> from {T:Spirit Tap}, <b>Mind Flay</b> from {T:Mind Flay} and <b>Shadowform</b> at {T:Shadowform}. No Discipline phase and no respec.',tags:[['Twicks · Mobalytics Verified, 4 Dec',1],['Spirit Tap at {T:Spirit Tap}'],['Mind Flay at {T:Mind Flay}'],['Shadowform at {T:Shadowform}']],
+  key:['Wand Specialization','Spirit Tap','Mind Flay','Improved Mind Flay','Vampiric Embrace','Devouring Contagion','Shadowform'],
+  links:[['Twicks on Mobalytics ↗','https://mobalytics.gg/wow-forever/classes/priest-leveling-guide']],
+  note:'Twicks (Mobalytics, Verified and trending, updated 4 Dec): full Shadow from 10, no respec. Wowhead\'s priest levelling guide also says to go fully Shadow for solo levelling. We moved <b>Wand Specialization</b> behind Shadowform: with a Spellblasting staff your spells beat the wand, and Shadowform lands at {T:Shadowform} instead of two levels later. <span class="unv">OUR PICK</span> <span class="unv">PRIEST DISCORD NOT CHECKED</span>'},
+ disc:{name:'Disc → Shadow',short:'Disc→Shadow',role:'Toleduck · Disc first',split:'21/3/7 → 17/3/31',icon:'spell_holy_penance',p1:P_DISC,p2:P_S40,
+  title:'Shield, blast, dot, wand',lede:'Rush <b>Meditation</b> and <b>Penance</b>, keep <b>Power Word: Shield</b> on yourself, and let the wand do the work. Respec into full Shadow for <b>Shadowform</b> as soon as you have 31 points.',
+  use:'Heals dungeons on the way; little drinking. Slower solo than pure Shadow in our model',weapon:'Wand first (Gravestone Scepter at 18), caster staff',aoe:'None: shield, dot, scream, wand',
+  hl:'Toleduck\'s recommended route: <b>Discipline</b> to 40 for <b>Meditation</b>, <b>Penance</b> and a strong wand, then a respec into full Shadow for <b>Shadowform</b>.',tags:[['Toleduck · Mobalytics, 4 Dec',1],['Penance at {T:Penance}'],['Shadowform at {R}'],['Mount at 40']],
+  key:['Wand Specialization','Twin Disciplines','Meditation','Penance','Spirit Tap','Improved Mind Flay','Shadowform'],
+  links:[['Toleduck on Mobalytics ↗','https://mobalytics.gg/wow-forever/classes/toleduck-priest-leveling-guide']],
+  note:'Toleduck (Mobalytics creator, updated 4 Dec): Discipline 10–40, then respec into Shadow. A commenter who tried both before 30 found Disc clearly better. Respecs the moment you have 31 points, so Talented moves Shadowform earlier. <span class="unv">OUR PICK: respec timing</span> <span class="unv">PRIEST DISCORD NOT CHECKED</span>'},
+ pvp:{name:'Disc → Shadow PvP',short:'PvP',role:'Toleduck · world PvP',split:'21/3/7 → 14/3/34',icon:'spell_shadow_gathershadows',p1:P_DISC,p2:P_PVP,
+  title:'Same road, Blackout at 40',lede:'Levels exactly like the Disc build. After the respec, <b>Blackout</b>, <b>Silent Resolve</b> and <b>Martyrdom</b> replace some hit and Mental Strength for world PvP.',
+  use:'PvP realms: stuns, less pushback',weapon:'Same as Disc → Shadow',aoe:'Shadow dots',
+  hl:'For PvP realms: Toleduck\'s Disc route to 40, then a Shadow build with <b>Blackout</b> stuns and <b>Silent Resolve</b>.',tags:[['Toleduck · Shadow 40–60 PvP',1],['Blackout after respec'],['Shadowform at {R}']],
+  key:['Penance','Spirit Tap','Blackout','Silence','Martyrdom','Silent Resolve','Shadowform'],
+  links:[['Toleduck on Mobalytics ↗','https://mobalytics.gg/wow-forever/classes/toleduck-priest-leveling-guide']],
+  note:'Toleduck\'s PvP tab. His swap for an existing build: take 2 out of Shadow Focus and 1 out of Improved Mind Blast for 3 Blackout. <span class="unv">PRIEST DISCORD NOT CHECKED</span>'}
+};
+const SPECS=['pure','disc'];
+let TAL=Math.max(0,Math.min(5,+ls.get('remix-priest-talented','5')));
+const RLs=s=>META[s].p2?40-TAL:99; /* respec builds switch at 31 points; pure Shadow never respecs */
+const RL=()=>RLs(SPEC);
+const pts=L=>L>=10-TAL?Math.min(51,L-9+TAL):0;
+const phaseArr=(s,L)=>META[s].p2&&L>=RLs(s)?META[s].p2:META[s].p1;
+const lvlOfIdx=(i)=>i+10-TAL;
+const FIN1={},FIN2={},TALS={};
+function count(a){const o={};a.forEach(n=>o[n]=(o[n]||0)+1);return o}
+function buildOrd(){for(const s of SPECS){FIN1[s]=count(META[s].p1);FIN2[s]=count(META[s].p2||META[s].p1);const RLv=RLs(s);
+ const nodes=[];const p1=META[s].p1,p2=META[s].p2;let run={};
+ const push=(lv0,lv1,n,cls)=>{run[n]=(run[n]||0)+(lv1-lv0+1);nodes.push([lv0,lv1,n,run[n]+'/'+findT(n)[1][3],cls])};
+ let i=0;while(i<p1.length&&lvlOfIdx(i)<RLv){let j=i;while(j+1<p1.length&&p1[j+1]===p1[i]&&lvlOfIdx(j+1)<RLv)j++;push(lvlOfIdx(i),lvlOfIdx(j),p1[i],['Penance','Meditation','Spirit Tap','Mind Flay','Improved Mind Flay','Vampiric Embrace','Devouring Contagion','Shadowform'].includes(p1[i])?'big':'');i=j+1}
+ if(!p2){TALS[s]=nodes;continue}
+ run={};nodes.push([RLv,RLv,'Respec → Shadowform','31 points into Shadow (and a little Holy)','resp']);
+ const c31=count(p2.slice(0,31));for(const n in c31)run[n]=c31[n];
+ i=31;while(i<p2.length){let j=i;while(j+1<p2.length&&p2[j+1]===p2[i])j++;push(lvlOfIdx(i),lvlOfIdx(j),p2[i],'');i=j+1}
+ TALS[s]=nodes}}
+buildOrd();
+/* tokens: {T:Talent} level this build first takes it, {R} respec level, {L:n} plan level n shifted by Talented */
+function firstLvl(s,n){const R0=RLs(s);const i1=META[s].p1.indexOf(n);if(i1>=0&&lvlOfIdx(i1)<R0)return lvlOfIdx(i1);if(!META[s].p2)return null;const i2=META[s].p2.indexOf(n);if(i2<0)return null;return i2<31?R0:lvlOfIdx(i2)}
+const TX=s=>typeof s!=='string'?s:s.replace(/\{T:([^}]+)\}/g,(m,n)=>{const l=firstLvl(SPEC,n);return l?Math.max(1,l):'—'}).replace(/\{R\}/g,()=>META[SPEC].p2?RL():(firstLvl(SPEC,'Shadowform')||'—')).replace(/\{L:(\d+)\}/g,(m,n)=>Math.max(1,n-TAL));
+const DX=o=>Array.isArray(o)?o.map(DX):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,DX(v)])):TX(o);
+
+/* ===== play content per phase ===== */
+const ROT={
+ disc1:{lbl:'Discipline phase',
+  op:[["Power Word: Shield","On you before the pull"],["Mind Blast","Opener (10+)"],["Shadow Word: Pain","Right after"],["Penance","From {T:Penance}"],["Shoot","Wand at 20–30% health"]],
+  aoe:[["Power Word: Shield","Shield first"],["Shadow Word: Pain","Dot everything"],["Psychic Scream","Make space (14+)"],["Renew","Then heal up"],["Shoot","One at a time, no casting"]],
+  pre:[["Power Word: Fortitude","1 hour"],["Inner Fire","12+"],["Power Word: Shield","Mobs can't hit through it"],["Shadowguard","Troll, 20+"]],
+  pr:[["Power Word: Shield","Keep it on you. Mobs can't hit through it, so <b>Inner Fire</b> charges last and casts aren't pushed back.",1],
+   ["Mind Blast","Your opener from 10."],
+   ["Shadow Word: Pain","Straight after Mind Blast."],
+   ["Penance","From {T:Penance}: after the dot. Start the wand as the last bolt lands."],
+   ["Shadow Word: Death","From 32: opener or finisher. Hits harder than Mind Blast, but backlashes 30% of your health if it doesn't kill."],
+   ["Devouring Plague","From 20: on mobs that live the full 24 sec, right before or after you start wanding."],
+   ["Shoot","At 20–30% health stop casting and wand. The five-second rule refills your mana on the way to the next pull."]]},
+ shad1:{lbl:'Shadow phase 1',
+  op:[["Power Word: Shield","Before the pull"],["Mind Blast","Opener"],["Shadow Word: Pain","Main target"],["Mind Flay","From {T:Mind Flay}"],["Shoot","Finish it"]],
+  aoe:[["Shadow Word: Pain","Side mob"],["Devouring Plague","Same side mob (20+)"],["Shadow Word: Pain","Main target"],["Shoot","Wand the main one"],["Psychic Scream","If it goes wrong"]],
+  pre:[["Power Word: Fortitude","1 hour"],["Inner Fire","12+"],["Power Word: Shield","Before you pull"],["Shadowguard","Troll, 20+"]],
+  pr:[["Power Word: Shield","Before the pull: no pushback.",1],
+   ["Mind Blast","Opener from 10."],
+   ["Shadow Word: Pain","On every mob you fight."],
+   ["Devouring Plague","From 20: with Pain on a <b>second</b> mob. Both last 24 sec, so it dies while you wand the first."],
+   ["Mind Flay","From {T:Mind Flay}. Pricey until <b>Improved Mind Flay</b> ({T:Improved Mind Flay})."],
+   ["Shadow Word: Death","From 32: finisher."],
+   ["Shoot","At 20–30%: wand, and chain the next pull inside the <b>Spirit Tap</b> window."]]},
+ pure1:{lbl:'Shadow, before Shadowform',
+  op:[["Power Word: Shield","Right before the pull"],["Mind Blast","Pull (10+)"],["Shadow Word: Pain","Step back on the GCD"],["Mind Flay","2–3 while the shield holds"],["Shoot","Wand it down"]],
+  aoe:[["Shadow Word: Pain","On both"],["Devouring Plague","On the one dying first"],["Mind Flay","Under the shield"],["Psychic Scream","If it goes wrong"],["Shoot","Finish them"]],
+  pre:[["Power Word: Fortitude","1 hour"],["Inner Fire","12+"],["Shadowguard","Troll, 20+"],["Power Word: Shield","Right before the pull"]],
+  pr:[["Power Word: Shield","Right before every pull. While it holds, Mind Flay isn't pushed back.",1],
+   ["Mind Blast","Your pull from 10 (Smite before that)."],
+   ["Shadow Word: Pain","On everything. Step back a little during the global cooldown to keep range."],
+   ["Devouring Plague","From 20. From {T:Devouring Contagion} it costs half and jumps to 2 mobs when its target dies: pull the next one just before."],
+   ["Mind Flay","From {T:Mind Flay}: 2–3 channels until the mob is about to break your shield. Never flay through pushback."],
+   ["Shadow Word: Death","From 32: on anything under 20%. From {T:Early Demise} it has +30% crit there."],
+   ["Shoot","Wand the rest and stop casting: five-second rule, then Spirit Tap after the kill."]]},
+ sh2:{lbl:'Shadowform',
+  op:[["Shadowform","Buff first, then shift"],["Mind Blast","Max range"],["Shadow Word: Pain","While it runs in"],["Mind Flay","Filler"],["Shadow Word: Death","Finisher"]],
+  aoe:[["Shadow Word: Pain","On all 2–3"],["Mind Flay","Focus one down"],["Devouring Plague","On the focus at ~50%"],["Shadow Word: Death","Finish it: Plague spreads"],["Psychic Scream","If it goes wrong"]],
+  pre:[["Power Word: Fortitude","Before Shadowform"],["Inner Fire","Before Shadowform"],["Shadowguard","Troll"],["Shadowform","Stay in it"]],
+  pr:[["Mind Blast","On cooldown, opener at max range.",1],
+   ["Shadow Word: Pain","On everything you fight."],
+   ["Mind Flay","Your filler. Mana is rarely a problem in Shadowform."],
+   ["Devouring Plague","Only with 2+ mobs or when you need health. With <b>Devouring Contagion</b> it jumps to 2 more when the target dies."],
+   ["Shadow Word: Death","When a mob must die now, ideally as the finisher."],
+   ["Silence","On casters."],
+   ["Shoot","Rarely needed now."]]}
+};
+const SFON=(L=LVL)=>(have(L).h['Shadowform']||0)>0;
+const rotKey=()=>SFON()?'sh2':(SPEC==='pure'?'pure1':'disc1');
+const RULES={
+ disc1:[["Shield always","<b>Power Word: Shield</b> on yourself: no pushback, and Inner Fire charges aren't used up."],["Five-second rule","Stop casting at 20–30% health and wand. Regen kicks in 5 sec after your last cast."],["Penance + wand","Start your wand as <b>Penance</b> is about to finish so both land together."],["Skip ranks","No Smite 2, no Holy Fire, Shackle, Mana Burn or Abolish Disease. Trainer list on Level."],["Over-pulls","Shield, dot everything, <b>Psychic Scream</b>, <b>Renew</b>, then wand them down one by one."],["Dungeon healer","Healers are always wanted. Downranked <b>Lesser Heal</b> and Renew rank 1 are cheap and strong."]],
+ shad1:[["Two-mob dotting","Pain and Plague on a side mob, Pain on your target, wand the target."],["Spirit Tap window","Chain the next pull while Spirit Tap is up after a kill."],["Mind Flay at 36","Weak at 28, strong once Improved Mind Flay is in."],["Mana","This build burns more mana than Disc. Stop casting at 20–30% and wand."],["Shield first","Shield before you pull so pushback doesn't slow your casts."],["Respec","Full Shadow at {R} for Shadowform."]],
+ pure1:[["Shield, then flay","Only channel <b>Mind Flay</b> while <b>Power Word: Shield</b> holds. Pushback ruins it."],["Spirit Tap","After every kill your Spirit doubles for 15 sec. Start the next pull inside it."],["Five-second rule","Wand the last part of each mob and stop casting so mana comes back."],["Plague spread","From {T:Devouring Contagion}: pull a second mob just before the first dies so Plague jumps."],["Silence casters","From {T:Silence}: Silence every caster before it heals or chunks you."],["Train at 18, 20, 28, 36","Twicks' power spikes: Dispel and Shield/Pain 3 at 18, Plague at 20, Plague/Blast/Flay ranks at 28 and 36."]],
+ sh2:[["Stay in form","Only drop Shadowform to heal yourself or the group."],["Pull 2–3","Mana isn't a problem now. Dot them, focus one, Plague it at 50%."],["Death as finisher","If Shadow Word: Death doesn't kill, you take 30% of your health."],["Silence casters","Silence and Shield keep casters from interrupting you."],["Healing as Shadow","Toleduck: shift out, shield, Renew, Flash Heal, then wand under the five-second rule."],["Stats change","After 40: Spirit › Crit › Spell Power › Intellect. Skip hit, talents cover it."]]
+};
+const MACROS=[["Self Dispel (Toleduck: massive)","#showtooltip\n/cast [@player] Dispel Magic"],["Mouseover Dispel Magic","#showtooltip\n/cast [@mouseover,exists][@player] Dispel Magic"],["Mouseover Cure Disease","#showtooltip\n/cast [@mouseover,exists][@player] Cure Disease"],["Focus Silence","#showtooltip\n/cast [target=focus] Silence"],["Wand without toggling off","#showtooltip Shoot\n/cast !Shoot"],["Mouseover Renew rank 1","#showtooltip\n/cast [@mouseover,help,nodead][] Renew(Rank 1)"]];
+const FIG={
+ disc1:['The five-second rule','<svg viewBox="0 0 400 200"><g font-family="Barlow,sans-serif"><text x="20" y="30" fill="#fff3cf" font-size="15" font-weight="700">Mob health</text><rect x="20" y="40" width="360" height="22" rx="4" fill="#2a1f10"/><rect x="20" y="40" width="250" height="22" rx="4" fill="#f3d98b"/><rect x="270" y="40" width="110" height="22" rx="4" fill="#b48cff"/><text x="145" y="56" fill="#140a16" font-size="13" text-anchor="middle" font-weight="700">Blast · Pain · Penance</text><text x="325" y="56" fill="#140a16" font-size="13" text-anchor="middle" font-weight="700">Wand</text><text x="20" y="104" fill="#fff3cf" font-size="15" font-weight="700">Mana regen</text><rect x="20" y="114" width="360" height="22" rx="4" fill="#1a1420"/><rect x="20" y="114" width="250" height="22" rx="4" fill="#3a3044"/><rect x="270" y="114" width="56" height="22" rx="4" fill="#5a4a66"/><rect x="326" y="114" width="54" height="22" rx="4" fill="#7fd8ff"/><text x="298" y="152" fill="#ab9fb0" font-size="12" text-anchor="middle">5 sec</text><text x="353" y="152" fill="#7fd8ff" font-size="12" text-anchor="middle">full regen</text><text x="200" y="186" fill="#ab9fb0" font-size="13" text-anchor="middle">Stop casting at 20–30%: you regen on the run to the next pull</text></g></svg>','Meditation keeps half your regen while casting; the wand gives you the rest for free.'],
+ pure1:['The five-second rule','<svg viewBox="0 0 400 200"><g font-family="Barlow,sans-serif"><text x="20" y="30" fill="#fff3cf" font-size="15" font-weight="700">Mob health</text><rect x="20" y="40" width="360" height="22" rx="4" fill="#2a1f10"/><rect x="20" y="40" width="250" height="22" rx="4" fill="#f3d98b"/><rect x="270" y="40" width="110" height="22" rx="4" fill="#b48cff"/><text x="145" y="56" fill="#140a16" font-size="13" text-anchor="middle" font-weight="700">Blast · Pain · Flay</text><text x="325" y="56" fill="#140a16" font-size="13" text-anchor="middle" font-weight="700">Wand</text><text x="20" y="104" fill="#fff3cf" font-size="15" font-weight="700">Mana regen</text><rect x="20" y="114" width="360" height="22" rx="4" fill="#1a1420"/><rect x="20" y="114" width="250" height="22" rx="4" fill="#3a3044"/><rect x="270" y="114" width="56" height="22" rx="4" fill="#5a4a66"/><rect x="326" y="114" width="54" height="22" rx="4" fill="#7fd8ff"/><text x="298" y="152" fill="#ab9fb0" font-size="12" text-anchor="middle">5 sec</text><text x="353" y="152" fill="#7fd8ff" font-size="12" text-anchor="middle">full regen</text><text x="200" y="186" fill="#ab9fb0" font-size="13" text-anchor="middle">Stop casting at 20–30%: you regen on the run to the next pull</text></g></svg>','Spirit Tap after each kill plus the five-second rule: you barely drink.'],
+ shad1:['Two-mob dotting','<svg viewBox="0 0 400 200"><g font-family="Barlow,sans-serif" text-anchor="middle"><circle cx="110" cy="100" r="42" fill="#1a1024" stroke="#b48cff" stroke-width="2"/><text x="110" y="96" fill="#eadcff" font-size="14" font-weight="700">Side mob</text><text x="110" y="114" fill="#ab9fb0" font-size="12">Pain + Plague</text><circle cx="290" cy="100" r="42" fill="#1a1024" stroke="#f3d98b" stroke-width="2"/><text x="290" y="96" fill="#fff3cf" font-size="14" font-weight="700">Target</text><text x="290" y="114" fill="#ab9fb0" font-size="12">Pain + wand</text><text x="200" y="30" fill="#b48cff" font-size="14" font-weight="600">Both dots last 24 sec</text><text x="200" y="186" fill="#ab9fb0" font-size="13">Two mobs die in the time of one</text></g><g stroke="#b48cff" stroke-width="2" fill="none" stroke-dasharray="4 5"><path d="M152 100h96"/></g></svg>','Toleduck: Pain and Plague on the side mob, then Pain your target and wand it down while the dots finish the other.'],
+ sh2:['Plague spreads','<svg viewBox="0 0 400 200"><g font-family="Barlow,sans-serif" text-anchor="middle"><circle cx="200" cy="80" r="34" fill="#1a1024" stroke="#b48cff" stroke-width="2"/><text x="200" y="76" fill="#eadcff" font-size="13" font-weight="700">Focus</text><text x="200" y="92" fill="#ab9fb0" font-size="11">Plague at 50%</text><circle cx="90" cy="150" r="26" fill="#1a1024" stroke="#7a5aa8" stroke-width="2"/><circle cx="310" cy="150" r="26" fill="#1a1024" stroke="#7a5aa8" stroke-width="2"/><text x="90" y="154" fill="#ab9fb0" font-size="11">Pain</text><text x="310" y="154" fill="#ab9fb0" font-size="11">Pain</text><text x="200" y="190" fill="#ab9fb0" font-size="12">It dies: Plague jumps to both and heals you</text></g><g stroke="#b48cff" stroke-width="2" fill="none"><path d="M172 98 112 134M228 98 288 134"/><path d="M118 124l-6 10 11-1M282 124l6 10-11-1"/></g></svg>','<b class="spl" data-sp="Devouring Contagion" tabindex="0" style="color:var(--fg)">Devouring Contagion</b> spreads the Plague for its remaining time when the target dies.']};
+
+/* ===== level data ===== */
+/* trainer (Wowhead Forever, Troll priest): [level, spell, rank, copper, talentSpell] */
+const TR=[[1,'Smite',1,0,0],[1,'Lesser Heal',1,0,0],[1,'Power Word: Fortitude',1,10,0],[4,'Lesser Heal',2,100,0],[4,'Shadow Word: Pain',1,100,0],[6,'Power Word: Shield',1,100,0],[6,'Smite',2,100,0],[8,'Fade',1,200,0],[8,'Renew',1,200,0],[10,'Hex of Weakness',1,0,0],[10,'Lesser Heal',3,300,0],[10,'Mind Blast',1,300,0],[10,'Resurrection',1,300,0],[10,'Shadow Word: Pain',2,300,0],[12,'Inner Fire',1,800,0],[12,'Power Word: Fortitude',2,800,0],[12,'Power Word: Shield',2,800,0],[14,'Cure Disease',0,1200,0],[14,'Psychic Scream',1,1200,0],[14,'Renew',2,1200,0],[14,'Smite',3,1200,0],[16,'Heal',1,1600,0],[16,'Mind Blast',2,1600,0],[18,'Dispel Magic',1,2000,0],[18,'Power Word: Shield',3,2000,0],[18,'Shadow Word: Pain',3,2000,0],[20,'Devouring Plague',1,2210,0],[20,'Fade',2,3000,0],[20,'Fear Ward',0,2210,0],[20,'Flash Heal',1,3000,0],[20,'Hex of Weakness',2,150,0],[20,'Holy Fire',1,3000,0],[20,'Inner Fire',2,3000,0],[20,'Mind Soothe',1,3000,0],[20,'Renew',3,3000,0],[20,'Shackle Undead',1,3000,0],[20,'Shadowguard',1,0,0],[22,'Heal',2,4000,0],[22,'Mind Blast',3,4000,0],[22,'Mind Vision',1,4000,0],[22,'Resurrection',2,4000,0],[22,'Smite',4,4000,0],[24,'Holy Fire',2,5000,0],[24,'Mana Burn',1,5000,0],[24,'Power Word: Fortitude',3,5000,0],[24,'Power Word: Shield',4,5000,0],[26,'Flash Heal',2,6000,0],[26,'Renew',4,6000,0],[26,'Shadow Word: Pain',4,6000,0],[28,'Devouring Plague',2,5578,0],[28,'Heal',3,8000,0],[28,'Holy Nova',2,400,1],[28,'Mind Blast',4,8000,0],[28,'Mind Flay',2,400,1],[28,'Psychic Scream',2,8000,0],[28,'Shadowguard',2,400,0],[30,'Divine Spirit',1,5894,0],[30,'Fade',3,10000,0],[30,'Hex of Weakness',3,500,0],[30,'Holy Fire',3,10000,0],[30,'Inner Fire',3,10000,0],[30,'Mind Control',1,10000,0],[30,'Power Word: Shield',5,10000,0],[30,'Prayer of Healing',1,10000,0],[30,'Shadow Protection',1,10000,0],[30,'Smite',5,10000,0],[32,'Abolish Disease',0,11000,0],[32,'Flash Heal',3,11000,0],[32,'Mana Burn',2,11000,0],[32,'Renew',5,11000,0],[32,'Shadow Word: Death',1,8421,0],[34,'Heal',4,12000,0],[34,'Levitate',0,12000,0],[34,'Mind Blast',5,12000,0],[34,'Resurrection',3,12000,0],[34,'Shadow Word: Pain',5,12000,0],[36,'Devouring Plague',3,10526,0],[36,'Dispel Magic',2,14000,0],[36,'Holy Fire',4,14000,0],[36,'Holy Nova',3,700,1],[36,'Mind Flay',3,700,1],[36,'Mind Soothe',2,14000,0],[36,'Power Word: Fortitude',4,14000,0],[36,'Power Word: Shield',6,14000,0],[36,'Shadowguard',3,700,0],[38,'Flash Heal',4,16000,0],[38,'Renew',6,16000,0],[38,'Smite',6,16000,0],[40,'Divine Spirit',2,900,0],[40,'Fade',4,18000,0],[40,'Greater Heal',1,18000,0],[40,'Hex of Weakness',4,900,0],[40,'Inner Fire',4,18000,0],[40,'Mana Burn',3,18000,0],[40,'Mind Blast',6,18000,0],[40,'Penance',2,13684,1],[40,'Prayer of Healing',2,18000,0],[40,'Shackle Undead',2,18000,0],[40,'Shadow Word: Death',2,13684,0],[42,'Holy Fire',5,22000,0],[42,'Power Word: Shield',7,22000,0],[42,'Psychic Scream',3,22000,0],[42,'Shadow Protection',2,22000,0],[42,'Shadow Word: Pain',6,22000,0],[44,'Devouring Plague',4,16842,0],[44,'Flash Heal',5,24000,0],[44,'Holy Nova',4,1200,1],[44,'Mind Control',2,24000,0],[44,'Mind Flay',4,1200,1],[44,'Mind Vision',2,24000,0],[44,'Renew',7,24000,0],[44,'Shadowguard',4,1200,0],[46,'Greater Heal',2,26000,0],[46,'Mind Blast',7,26000,0],[46,'Resurrection',4,26000,0],[46,'Smite',7,26000,0],[48,'Holy Fire',6,28000,0],[48,'Mana Burn',4,28000,0],[48,'Power Word: Fortitude',5,28000,0],[48,'Power Word: Shield',8,28000,0],[48,'Shadow Word: Death',3,18947,0],[50,'Divine Spirit',3,1500,0],[50,'Fade',5,30000,0],[50,'Flash Heal',6,30000,0],[50,'Hex of Weakness',5,1500,0],[50,'Inner Fire',5,30000,0],[50,'Lightwell',2,1200,1],[50,'Penance',3,21052,1],[50,'Prayer of Healing',3,30000,0],[50,'Prayer of Mending',2,21052,1],[50,'Renew',8,30000,0],[50,'Shadow Word: Pain',7,30000,0],[52,'Devouring Plague',5,25263,0],[52,'Greater Heal',3,38000,0],[52,'Holy Nova',5,1900,1],[52,'Mind Blast',8,38000,0],[52,'Mind Flay',5,1900,1],[52,'Mind Soothe',3,38000,0],[52,'Shadowguard',5,1900,0],[54,'Holy Fire',7,40000,0],[54,'Power Word: Shield',9,40000,0],[54,'Smite',8,40000,0],[56,'Flash Heal',7,42000,0],[56,'Mana Burn',5,42000,0],[56,'Psychic Scream',4,42000,0],[56,'Renew',9,42000,0],[56,'Shadow Protection',3,42000,0],[56,'Shadow Word: Death',4,27368,0],[58,'Greater Heal',4,44000,0],[58,'Mind Blast',9,44000,0],[58,'Mind Control',3,44000,0],[58,'Resurrection',5,44000,0],[58,'Shadow Word: Pain',8,44000,0],[60,'Devouring Plague',6,29473,0],[60,'Divine Spirit',4,2300,0],[60,'Fade',6,46000,0],[60,'Hex of Weakness',6,2300,0],[60,'Holy Fire',8,46000,0],[60,'Holy Nova',6,2300,1],[60,'Inner Fire',6,46000,0],[60,'Lightwell',3,1500,1],[60,'Mind Flay',6,2300,1],[60,'Penance',4,29473,1],[60,'Power Word: Fortitude',6,46000,0],[60,'Power Word: Shield',10,46000,0],[60,'Prayer of Healing',4,46000,0],[60,'Prayer of Mending',3,29473,1],[60,'Prayer of Spirit',1,2300,0],[60,'Shackle Undead',3,46000,0],[60,'Shadowguard',6,2300,0]];
+const TRNOTE={1:"Start in the Valley of Trials.",4:"Shadow Word: Pain. Juju Hex Robes quest.",6:"Power Word: Shield. Skip Smite 2.",8:"Renew.",10:"Mind Blast. Hex of Weakness from Ur'kyo.",12:"Inner Fire.",14:"Psychic Scream, Cure Disease.",16:"Heal for dungeons.",18:"Dispel Magic. Blackfathom Deeps.",20:"Devouring Plague, Fear Ward, Flash Heal, Shadowguard.",28:"Mind Flay rank 2 (Shadow builds).",30:"Divine Spirit.",32:"Shadow Word: Death.",36:"Dispel Magic 2.",40:"Mount. Greater Heal.",50:"Cenarion Aid chain.",60:"Last ranks."};
+/* skip rules: [spell, from level, to level] (Toleduck's list) */
+const SKIP=[['Smite',6,60],['Holy Fire',1,60],['Shackle Undead',1,60],['Abolish Disease',1,60],['Mana Burn',1,60],['Fade',20,60],['Resurrection',22,60],['Prayer of Healing',30,39],['Mind Vision',1,60]];
+const gold=c=>{if(!c)return 'free';const g=Math.floor(c/1e4),s=Math.floor(c%1e4/100),cp=c%100;return ((g?g+'g ':'')+(s?s+'s ':'')+(!g&&cp?cp+'c':'')).trim()};
+function trainPlan(){const rows={};const R=RL();const add=(L)=>rows[L]=rows[L]||{buy:[],skip:[],cost:0,saved:0,moved:[]};
+ TR.forEach(t=>{const [lv,n,rk,c,isT]=t;const label=n+(rk?' '+rk:'');add(lv);
+  if(isT){const inP1=(FIN1[SPEC][n]||0)>0,inP2=(FIN2[SPEC][n]||0)>0;const has=lv<R?inP1:inP2;
+   if(!has&&lv<R&&inP2){add(R);rows[R].buy.push(label);rows[R].cost+=c;rows[R].moved.push(label);rows[lv].skip.push([label,'buy at respec']);return}
+   if(!has){rows[lv].skip.push([label,lv<R?'talent not taken yet':'not after respec']);rows[lv].saved+=c;return}}
+  const m=SKIP.find(s=>s[0]===n&&lv>=s[1]&&lv<=s[2]);if(m){rows[lv].skip.push([label,m[1]>1?'rank 1 is enough':'not used']);rows[lv].saved+=c;return}
+  rows[lv].buy.push(label);rows[lv].cost+=c});return rows}
+const TRAIN=(()=>{const lv=[...new Set(TR.map(t=>t[0]))];return lv.map(l=>[l,TR.filter(t=>t[0]===l).map(t=>t[1]+(t[2]>1?' R'+t[2]:'')).join(', '),TRNOTE[l]||'Steady upgrades.'])})();
+const CQ=[[4,9,"In Favor of Spirituality","Ken'jai, Valley of Trials → Tai'jin, Razor Hill","Garments of Spirituality: heal Grunt Kor'ja with Lesser Heal, then Power Word: Fortitude her.","Juju Hex Robes",5648,"inv_chest_cloth_04",0],
+ [10,19,"Hex of Weakness","Any Horde priest trainer (Tai'jin, Razor Hill) → Ur'kyo, Orgrimmar","Talk-to chain, or go straight to Ur'kyo in the Valley of Spirits.","Hex of Weakness (racial spell)",5652,"spell_shadow_fingerofdeath",1],
+ [20,49,"Shadowguard","Ur'kyo, Orgrimmar (or the Undercity / Thunder Bluff priest trainer)","Talk-to chain to Ur'kyo.","Shadowguard (racial spell)",5642,"spell_nature_lightningshield",1],
+ [50,60,"Cenarion Aid","Ur'kyo, Orgrimmar → Ogtinc, Azshara","Mosshoof Courser drops, the Ichor of Undeath (Ruins of Eldarath), then Morphaz in the Sunken Temple.","Woestave, Blessed Prayer Beads or Circle of Hope",8254,"inv_wand_09",1]];
+const ROUTE=[[1,5,"Valley of Trials","Durotar","Troll start. Juju Hex Robes quest at 4. Wand from your main at 5."],[6,12,"Razor Hill · Sen'jin","Durotar","Hex of Weakness at 10. Ragefire Chasm: Staff of Orgrimmar."],[12,18,"The Crossroads","The Barrens","Sleeping-bag chain from 14 (Student Fodder). Wailing Caverns: Crescent Staff, Talbar Mantle."],[18,25,"Stonetalon · Ashenvale","The Barrens","Blackfathom Deeps at 18: Gravestone Scepter (worth two runs). Ruins of Lordaeron (new)."],[26,30,"Hillsbrad · Thousand Needles","Ashenvale","Excavation Site (new): Healer's Staff, Curl of Life. Razorfen Kraul."],[30,37,"Stranglethorn · Desolace","Arathi, Badlands, Dustwallow","Scarlet Monastery, Razorfen Downs. Beast Slaying shines in STV."],[38,44,"The Riverglades (new)","Dustwallow, Tanaris","Mount and respec. Uldaman, Zul'Farrak."],[45,52,"Feralas · Hinterlands","Un'Goro, Azshara","Maraudon. Cenarion Aid at 50, Sunken Temple."],[53,60,"Plaguelands · Burning Steppes","Winterspring","Blackrock Depths from 50, pre-BiS from 55."]];
+const WEAP=[[1,4,"Skinning Knife + Fiery Weapon","No level requirement. Fiery: 6 procs a minute of 40 Fire damage (~4 DPS, measured on Forever). Mail it on when the wand arrives.",7005,"inv_weapon_shortblade_01",1],[5,12,"Lesser Magic Wand","An enchanter, or the AH. 11.3 DPS, +25% with Wand Specialization: beats Fiery melee from here.",11287,"inv_staff_02",2],[13,17,"Greater Magic Wand","An enchanter, or the AH.",11288,"inv_staff_07",2],[13,24,"Staff of Orgrimmar","Ragefire Chasm quest.",15444,"inv_staff_goldfeathered_01",3],[18,30,"Gravestone Scepter","Blackfathom Deeps quest. Shadow wand; often lasts to ~30.",7001,"inv_wand_04",3],[18,28,"Crescent Staff","Wailing Caverns quest.",6505,"inv_staff_04",3],[20,30,"Gnarled Necromancer's Staff","Ruins of Lordaeron (new dungeon).",251534,"inv_staff_16",3],[28,38,"Healer's Staff","Excavation Site (new dungeon).",271767,"inv_staff_10",3],[30,40,"Greater Mystic Wand","Your enchanter main (level 30). Or any ~1.5-speed high-DPS wand.",11290,"inv_wand_07",2],[50,60,"Woestave","Cenarion Aid class chain. Shadow wand.",20082,"inv_wand_09",3]];
+const STATS={pre:{title:'Spirit first',lede:'Toleduck, levels 1–40: <b>Spirit</b> covers your mana thanks to the new Spirit-heavy gear, then <b>Spell Power</b>, then Intellect.',chain:['Spirit','Spell Power','Intellect','Crit','Hit'],rules:['<b>Wand DPS</b> matters more than any single stat until Shadowform.','<b>Gravestone Scepter</b> at 18 is one of your biggest upgrades.','Spirit smoothies: +5% kill XP and Spirit.','Behind on gear and short on mana? Take Spirit Tap earlier.']},
+ post:{title:'Spirit, then crit',lede:'Toleduck, levels 40–60 in Shadowform: <b>Spirit</b> still first for uptime, then <b>Crit</b>, Spell Power and Intellect. Skip hit: Shadow Focus covers it.',chain:['Spirit','Crit','Spell Power','Intellect'],rules:['<b>Shadow damage wands</b> from 40.','From 50: Blackrock Depths; from 55 farm pre-BiS while still earning XP.','<b>Woestave</b> from Cenarion Aid at 50.','Spending too long drinking? Lean harder into Spirit.']}};
+/* Tailoring Shadow kit (Wowhead Forever recipes): [reqLevel, item, itemId, slot, stats, skill, source, quality] */
+const JB="Jim'bek · 30 Favor",DR='Drop / AH',TT='Trainer';
+const CRAFT=[[10,"Novice Arcanist's Sash",253885,"Waist","+3 Sta, +3 Int, +4 SP",35,TT,3],[12,"Shadow Boots",253895,"Feet","+4 Sta, +3 Int, +6 Shadow",60,JB,3],[14,"Pearl-clasped Cloak",5542,"Back","+3 Int, +2 SP",70,TT,2],[15,"Shadow Gloves",253919,"Hands","+4 Sta, +3 Int, +7 Shadow",75,JB,3],[15,"Filigreed Shadow Gown",253907,"Chest","+4 Sta, +5 Int, +3 Spi, +9 Shadow",75,DR,3],[17,"Shadow Sash",253931,"Waist","+5 Sta, +4 Int, +7 Shadow",85,JB,3],[17,"Double-stitched Woolen Shoulders",4314,"Shoulder","+4 Sta, +4 SP",85,TT,2],[20,"Shadow Circlet",253955,"Head","+10 Sta, +11 Shadow",100,JB,3],[20,"Spidersilk Boots",4320,"Feet","+4 Sta, +4 Int, +7 SP",100,TT,3],[20,"Filigreed Shadow Leggings",253943,"Legs","+5 Sta, +6 Int, +4 Spi, +11 Shadow",100,DR,3],[21,"Gloves of Meditation",4318,"Hands","+7 Spi, +5 SP",105,TT,2],[22,"Shadow Gown",253967,"Chest","+6 Sta, +7 Int, +4 Spi, +13 Shadow",110,JB,3],[25,"Shadow Leggings",253993,"Legs","+7 Sta, +7 Int, +5 Spi, +14 Shadow",125,JB,3],[25,"Filigreed Shadow Circlet",253981,"Head","+12 Sta, +14 Shadow",125,DR,3],[29,"Shadow Hood",4323,"Head","+11 Int, +7 Shadow",135,DR,2],[30,"Black Slippers",254007,"Feet","+6 Sta, +7 Int, +4 Spi, +13 Shadow",150,TT,3]];
+const CHECK=[["Before 1","Enchanted white kit in the mail (Gear tab)"],["Each session","World buffs in a capital before you leave"],["Every level","Talent point, new ranks on bars (skip what the build doesn't use)"],["4","Juju Hex Robes: In Favor of Spirituality in the Valley of Trials"],["5","Wand and bags from your main"],["5","Tailoring and Cooking at the Orgrimmar trainers"],["10","Mind Blast. Hex of Weakness from Ur'kyo"],["{L:10}","First talent point: Spirit Tap"],["10","First Waylaid Crate: hand it to Dokimi in the Barrens for Merchant's Favor"],["13","Greater Magic Wand from your main"],["14","Start the sleeping-bag chain in the Barrens (Student Fodder)"],["18","Blackfathom Deeps: Gravestone Scepter. Dispel Magic"],["20","Devouring Plague, Fear Ward. Shadowguard from Ur'kyo"],["32","Shadow Word: Death"],["{R}","Shadowform: your biggest power spike (Disc builds: unlearn talents at Ur'kyo first)"],["40","Riding and mount"],["50","Cenarion Aid chain (Azshara)"]];
+
+/* ===== state ===== */
+let SPEC=ls.get('remix-priest-spec2','pure');if(!SPECS.includes(SPEC))SPEC='pure';
+let LVL=Math.max(1,Math.min(60,+ls.get('remix-priest-lvl','10')||10));
+let VIEW='play',SIT=ls.get('remix-priest-sit','pull'),selTal=null;
+const M=()=>DX(META[SPEC]);
+const have=(L=LVL)=>{const n=pts(L),arr=phaseArr(SPEC,L),h={},sp={d:0,h:0,s:0};arr.slice(0,n).forEach(o=>{h[o]=(h[o]||0)+1;sp[findT(o)[0]]++});
+ let nx=null;if(n<51){const nL=L+1<RL()?L+1:Math.max(L+1,RL());const arrN=phaseArr(SPEC,nL),k=pts(nL);if(nL>=RL()&&L<RL())nx=[RL(),'Respec → Shadowform'];else if(k>n)nx=[nL,arrN[k-1]]}
+ return {h,sp,n,nx,ph:L>=RL()?2:1}};
+const FINp=(L=LVL)=>L>=RL()?FIN2[SPEC]:FIN1[SPEC];
+const whenTaken=nm=>{const l=firstLvl(SPEC,nm);return l?'from level '+l:''};
+
+/* ===== play ===== */
+const SITS=[['pull','Single mob'],['packs','Over-pull'],['buffs','Buffs'],['rules','Rules'],['macros','Macros']];
+const spLink=n=>{const s=SP[n],t=findT(n)[1];return s&&s[0]?`https://www.wowhead.com/forever/spell=${s[0]}`:t?`https://www.wowhead.com/forever/spell=${t[6]}`:'#'};
+const avail=n=>{const t=findT(n)[1];if(t&&!SP[n])return (have().h[n]||0)>0;if(t&&SP[n]&&/^Talent/.test(SP[n][2]))return (have().h[n]||0)>0;const s=SP[n];if(!s)return true;const m=s[2].match(/[Ll]evel (\d+)/);return !m||LVL>=+m[1]};
+function strip(arr){return '<div class="opener">'+arr.map((x,i)=>`${i?'<span class="opa">›</span>':''}<a class="op" href="${spLink(x[0])}" data-sp="${esc(x[0])}" style="${avail(x[0])?'':'opacity:.4'}"><span class="ic"><img src="${SPI(x[0])}" alt=""><span class="n">${i+1}</span></span><span class="l">${esc(x[0])}</span><span class="c">${esc(x[1])}</span></a>`).join('')+'</div>'}
+function prio(arr){return '<div class="prio">'+arr.map((x,i)=>`<div class="pr${x[2]?' hot':''}" data-sp="${esc(x[0])}" style="${avail(x[0])?'':'opacity:.45'}"><span class="rk">${i+1}</span><img src="${SPI(x[0])}" alt=""><span><span class="t">${esc(x[0])}${avail(x[0])?'':' <span style="font-family:var(--mono);font-size:10px;color:var(--dim)">NOT YET</span>'}</span><span class="w">${x[1]}</span></span></div>`).join('')+'</div>'}
+const ruleHTML=r=>`<div class="rule"><span class="k">${esc(r[0])}</span><span class="s">${r[1]}</span></div>`;
+const macroHTML=m=>`<div class="macro"><div class="h"><span>${esc(m[0])}</span><button type="button" data-copy>Copy</button></div><pre>${esc(m[1])}</pre></div>`;
+const PACK={pure1:['2 mobs','Let the Plague jump','Pain on both, Plague on the one that dies first. With Devouring Contagion it jumps for its remaining time. Shield before you pull.'],disc1:['Too many','Shield, dot, scream','Priests don\'t AoE grind. Shield, dot everything, Psychic Scream, Renew, then wand them down one by one without casting.'],shad1:['2 mobs','Dot two, wand one','Pain and Plague on the side mob, Pain on your target, wand it. Two die in the time of one.'],sh2:['2–3 mobs','Spread the Plague','Dot them all, focus one with Mind Flay, Plague it at 50%. When it dies the Plague jumps to the others.']};
+function renderPlay(){
+ const rk=rotKey(),R=DX(ROT[rk]);
+ $('pNum').innerHTML=esc('PLAY // '+M().name.toUpperCase()+' · LEVEL '+LVL+' · ')+`<span class="phase">${esc(R.lbl)}</span>`;
+ $('pTitle').textContent=rk==='sh2'?'Blast, dot, flay':M().title;$('pLede').innerHTML=rk==='sh2'?'In <b>Shadowform</b>: <b>Mind Blast</b>, <b>Shadow Word: Pain</b>, <b>Mind Flay</b>. Pull two or three and let <b>Devouring Plague</b> spread.':M().lede;
+ $('sit').innerHTML=SITS.map(([k,l])=>`<button type="button" data-sit="${k}" aria-pressed="${k===SIT}">${l}</button>`).join('');
+ let h='';const P=PACK[rk];
+ if(SIT==='pull')h=`<span class="k2">Every pull</span>${strip(R.op)}<div class="two"><div style="display:flex;flex-direction:column;gap:8px"><span class="k2">Priority · top to bottom</span>${prio(R.pr)}</div><div style="display:flex;flex-direction:column;gap:10px"><span class="k2">Don't forget</span><div class="rules" style="grid-template-columns:1fr">${DX(RULES[rk]).slice(0,3).map(ruleHTML).join('')}</div></div></div>`;
+ else if(SIT==='packs')h=`<div class="grid3"><div class="card"><span class="k">1 mob</span><span class="v">Priority</span><span class="s">Use the single-mob list.</span></div><div class="card acc"><span class="k">${P[0]}</span><span class="v">${P[1]}</span><span class="s">${P[2]}</span></div><div class="card"><span class="k">Emergency</span><span class="v">Shield, scream</span><span class="s">Power Word: Shield, Psychic Scream, <b>Rapid Regeneration</b> once they're feared, Fade if a group is with you.</span></div></div><span class="k2">Sequence</span>${strip(R.aoe)}<div class="rules">${DX(RULES[rk]).map(ruleHTML).join('')}</div>`;
+ else if(SIT==='buffs')h=`<span class="k2">Before you head out</span>${strip(R.pre)}<div class="grid3"><div class="card"><span class="k">Buffs</span><span class="v" style="font-size:20px">Fortitude · Inner Fire</span><span class="s">Buff anyone you pass. In Shadowform, buff before you shift.</span></div><div class="card"><span class="k">Troll</span><span class="v" style="font-size:20px">Shadowguard</span><span class="s">From 20. Hex of Weakness on hard-hitting elites.</span></div><div class="card"><span class="k">Food</span><span class="v" style="font-size:20px">Spirit smoothie</span><span class="s">+5% kill XP while Well Fed.</span></div></div>`;
+ else if(SIT==='rules')h=`<div class="rules">${DX(RULES[rk]).map(ruleHTML).join('')}</div><div class="note">${M().note}</div>`;
+ else h=`<div class="macros">${MACROS.map(macroHTML).join('')}</div><span style="font-size:13px;color:var(--muted)">Toleduck: keep mouseover for everything off outside dungeons, and use these dedicated macros instead.</span>`;
+ $('fight').innerHTML=h;linkify($('fight'));renderSide();
+}
+function renderSide(){
+ const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL);const F=FINp(nx?nx[0]:LVL);
+ $('status').innerHTML=`<button type="button" class="stc" data-go="level"><span class="k">Quest in</span><span class="v">${esc(ro[2])}</span><span class="s">${esc(ro[3])}</span></button>
+ <button type="button" class="stc" data-go="level"><span class="k">${tr[0]===LVL?'Train now':'Next trainer'}</span><span class="v">${tr[0]===LVL?'Level '+LVL:(ntr?'Level '+ntr[0]:'Done')}</span><span class="s">${esc(tr[0]===LVL?tr[2]:(ntr?ntr[2]:''))}</span></button>
+ <button type="button" class="stc wide nx" data-go="talents"><span class="k">${nx?'Next talent · level '+nx[0]:'Talents'}</span><span class="v">${nx?(nx[1].startsWith('Respec')?esc(nx[1]):esc(nx[1])+' '+(F[nx[1]]?((have(nx[0]).h[nx[1]]||0)+'/'+F[nx[1]]):'')):'All 51 spent'}</span></button>
+ <button type="button" class="stc wide" data-go="quests"><span class="k">Class quest</span><span class="v">${esc(cq?cq[2]:(ncq?ncq[2]+' at '+ncq[0]:'All done'))}</span><span class="s">${esc(cq?cq[5]:'')}</span></button>`;
+ $('glance').innerHTML=`<dt>Use for</dt><dd>${esc(M().use)}</dd><dt>Weapon</dt><dd>${esc(M().weapon)}</dd><dt>Many mobs</dt><dd>${esc(M().aoe)}</dd><dt>Shadowform</dt><dd>${META[SPEC].p2?'Respec at '+RL():'Level '+(firstLvl(SPEC,'Shadowform')||'—')+', no respec'}</dd><dt>Talents</dt><dd><a href="#talents" data-go="talents">${M().split}</a></dd>`;
+ const FF={...FIN1[SPEC]};for(const k in FIN2[SPEC])FF[k]=Math.max(FF[k]||0,FIN2[SPEC][k]);
+ $('ktal').innerHTML=M().key.map(n=>{const t=findT(n)[1],k=h[n]||0;return t?`<button type="button" class="${k?'':'off'}" data-tal="${esc(n)}" aria-label="${esc(n)}"><img src="${IC(t[5])}" alt=""><span class="rk">${k}/${FF[n]||t[3]}</span></button>`:''}).join('');
+ const Fg=FIG[rotKey()]||FIG.disc1;$('figK').textContent=Fg[0];$('fig').innerHTML=Fg[1];$('figT').innerHTML=Fg[2];
+}
+
+function renderHome(){const {nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL);
+ $('hLede').innerHTML=M().hl;linkify($('hLede'));
+ $('hTags').innerHTML=M().tags.map(t=>`<span class="tag${t[1]?' hot':''}">${esc(t[0])}</span>`).join('');
+ const J=(go,ic,k,v,s,hot)=>`<button type="button" class="card jump hcard${hot?' acc':''}" data-go="${go}"><img src="${ic}" alt=""><span class="k">${k}</span><span class="v" style="font-size:22px">${esc(v)}</span><span class="s">${s}</span></button>`;
+ const big=rotKey()==='sh2'?['Spread the Plague','Dot two or three, focus one with <b>Mind Flay</b>, and <b>Devouring Plague</b> it at half health.','spell_shadow_devouringplague']:SPEC==='pure'?['Shield, then flay','<b>Power Word: Shield</b> right before the pull, dots, then <b>Mind Flay</b> only while the shield holds. Wand the rest.','spell_shadow_siphonmana']:['Shield, then wand','Keep <b>Power Word: Shield</b> up and stop casting at 20–30%: the wand and the five-second rule do the rest.','spell_holy_powerwordshield'];
+ $('hCards').innerHTML=J('play',IC(big[2]),'The one rule',big[0],big[1],1)+
+  J('level',IC(tr[0]===LVL?'spell_holy_wordfortitude':(nx&&findT(nx[1])[1]?findT(nx[1])[1][5]:'spell_shadow_shadowform')),'At level '+LVL,tr[0]===LVL?'Train now':'Next talent'+(nx?' · '+nx[0]:''),tr[0]===LVL?esc(tr[2]):(nx?esc(nx[1]):'All 51 spent'))+
+  J('quests',IC((cq||ncq||[])[7]||'inv_misc_note_01'),'Class quest',cq?cq[2]:(ncq?ncq[2]:'All done'),cq?esc(cq[5]):(ncq?'Opens at level '+ncq[0]+'.':''));
+ linkify($('hCards'));
+}
+
+/* ===== talents ===== */
+function talTip(nm){const [k,t]=findT(nm);if(!t)return '';const {h}=have(),k2=h[nm]||0,p1=FIN1[SPEC][nm]||0,p2=FIN2[SPEC][nm]||0;
+ return `<div class="tt-ic"><img src="${IC(t[5])}" alt=""><div><div class="tt-n">${esc(nm)}</div><div class="tt-r">Rank ${k2}/${t[3]} · ${TREES[k].name}</div></div></div><div class="tt-d">${esc(t[4])}</div><div class="tt-b${p1||p2?'':' skip'}">${p1||p2?`Before respec ${p1} · after ${p2} · ${whenTaken(nm)}`:`Not in ${M().short}`}</div>`}
+function talInfo(nm){const [k,t]=findT(nm);if(!t)return;const {h}=have(),plan=FINp()[nm]||0;
+ $('tinfo').innerHTML=`<span class="t">${esc(nm)}</span><span class="r">Rank ${h[nm]||0}/${t[3]}${plan?' · this phase takes '+plan+' · '+whenTaken(nm):' · not in this phase'}</span><span class="d">${esc(t[4])}</span><span class="w">Row ${t[1]}: needs ${(t[1]-1)*5} points in ${TREES[k].name}${t[7]?' and '+esc(t[7]):''} · <a href="https://www.wowhead.com/forever/spell=${t[6]}">Wowhead ↗</a></span>`}
+function renderTal(){
+ const {h,sp,n,nx,ph}=have();const F=FINp();
+ $('tLvl').textContent='LEVEL '+LVL+' · '+n+' OF 51 POINTS'+(META[SPEC].p2?' · '+(ph===2?'AFTER RESPEC':'BEFORE RESPEC'):'');
+ const sp2=M().split.split('→');$('tTitle').textContent=M().name+' · '+(sp2.length<2?sp2[0]:(ph===2?sp2[1]:sp2[0]).trim());
+ $('tbar').innerHTML=`<span class="split">${sp.d}/${sp.h}/${sp.s}</span><div class="nextpt"><div class="k">${nx?'Next · level '+nx[0]:n===0?'First point':'Done'}</div><div class="v">${nx?(nx[1].startsWith('Respec')?esc(nx[1]):esc(nx[1])+' '+((h[nx[1]]||0)+1)):n===0?esc(META[SPEC].p1[0])+' at '+(10-TAL):'All 51 spent'}</div></div><span class="note2">${M().note}${TAL?` <b>Legacy Talented ${TAL}/5:</b> points come ${TAL} level${TAL>1?'s':''} earlier, ${META[SPEC].p2?'so you respec at '+RL()+' and':'so you'} have all 51 by ${60-TAL}.`:''}</span><span class="tseg"><span class="k2">Legacy · Talented</span><span class="seg">${[0,1,2,3,4,5].map(i=>`<button type="button" data-talented="${i}" aria-pressed="${i===TAL}">${i}</button>`).join('')}</span></span><span style="display:flex;flex-direction:column;gap:4px">${M().links.map(l=>`<a href="${l[1]}">${esc(l[0])}</a>`).join('')}</span>`;
+ const nxT=nx&&!nx[1].startsWith('Respec')&&nx[0]<RL()===(LVL<RL())?nx[1]:null;
+ $('trees').innerHTML=['d','h','s'].map(k=>{const T=TREES[k];let c='';
+  T.t.forEach(t=>{const [nm,row,col,max,,ic,,req]=t,k2=h[nm]||0,plan=F[nm]||0;let cls=!plan?'skip':k2>=max?'full':k2?'part':'plan';
+   if(nxT===nm)cls+=' next';if(selTal===nm)cls+=' sel';
+   c+=`<button type="button" class="slot ${cls}" style="grid-row:${row};grid-column:${col}" data-tal="${esc(nm)}" aria-label="${esc(nm)}, ${k2} of ${max}"><span class="ico"><img src="${IC(ic)}" alt="" width="48" height="48"><span class="rkb">${k2}/${max}</span></span><span class="lbl">${esc(nm)}</span></button>`;
+   if(req){const p=T.t.find(x=>x[0]===req);if(p[2]===col)c+=`<span class="arrow-v${(h[req]||0)>=p[3]?' on':''}" style="grid-column:${col};grid-row:${p[1]}/${row}"></span>`}});
+  const mx=Math.max(sp.d,sp.h,sp.s);
+  return `<div class="twin ${k}"><div class="twin-h"><b>${T.name}</b><span>${sp[k]} pts</span></div><div class="tgrid">${c}</div><div class="twin-f"><span>Points spent: ${sp[k]}</span><span>${sp[k]&&sp[k]===mx?'Main tree':''}</span></div></div>`}).join('');
+ $('tl').innerHTML=TALS[SPEC].map(t=>{if(t[4]==='resp')return `<button type="button" class="node resp ${t[0]<LVL?'done':''} ${LVL===t[0]?'now':''}" data-setlvl="${t[0]}"><span class="lv">Lv ${t[0]} · respec</span><span class="n" style="display:block">${esc(t[2])} <span style="color:var(--muted);font-weight:400">${esc(t[3])}</span></span></button>`;
+  const tk=findT(t[2])[0];return `<button type="button" class="node ${tk} ${t[4]||''} ${t[1]<LVL?'done':''} ${LVL>=t[0]&&LVL<=t[1]?'now':''}" data-setlvl="${Math.max(1,t[0])}"><span class="lv">Lv ${t[0]===t[1]?t[0]:t[0]+'–'+t[1]}</span><span class="n" style="display:block">${esc(t[2])} <span style="color:var(--muted);font-weight:400">${t[3]}</span></span></button>`}).join('');
+ const f=selTal||(nxT||M().key[M().key.length-1]);talInfo(f);
+}
+
+/* ===== level ===== */
+function card(k,v,s,o={}){return `<div class="card${o.hot?' acc':''}"><span class="k">${k}</span><span class="cv">${o.ic?`<span class="ci ${o.q||''}">${o.ic}</span>`:''}<span class="v" style="font-size:20px">${o.href?`<a class="${o.lq||''}" href="${o.href}" style="text-decoration:none">${esc(v)}</a>`:esc(v)}</span></span><span class="s">${esc(s)}</span></div>`}
+const img=n=>`<img src="${IC(n)}" alt="">`;
+function renderLevel(){
+ $('lvl').value=LVL;$('lvBig').textContent=LVL;
+ const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL);
+ const ta=TALS[SPEC].find(t=>LVL>=t[0]&&LVL<=t[1]),tt=ta&&ta[4]!=='resp'?findT(ta[2])[1]:null;
+ const cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL),we=[...WEAP].reverse().find(w=>LVL>=w[0]&&LVL<=w[1])||WEAP[0];
+ const plan=trainPlan(),pr=plan[tr[0]]||{buy:[],skip:[]};
+ $('cards').innerHTML=card(tr[0]===LVL?'Train now':'Latest training',pr.buy.join(', ')||'Nothing needed',tr[2]+(pr.skip.length?' Skip: '+pr.skip.map(s=>s[0]).join(', ')+'.':''),{hot:tr[0]===LVL&&[10,20,32,40].includes(LVL)})+
+  (ta&&ta[4]==='resp'?card('Talents','Respec → Shadowform','Unlearn at Ur\'kyo, then 31 points into Shadow. Shadowform is the 31st.',{hot:1,ic:img('spell_shadow_shadowform'),q:'tal'}):
+  card('Talent',ta?ta[2]+' '+ta[3]:'No talents yet',ta?(ta[4]==='big'?'Power spike. Take it now.':TREES[findT(ta[2])[0]].name+' tree.'):'First point at '+(10-TAL)+': '+META[SPEC].p1[0]+'.',{hot:ta&&ta[4]==='big',ic:tt?img(tt[5]):'',q:'tal',href:tt?`https://www.wowhead.com/forever/spell=${tt[6]}`:''}))+
+  card('Class quest',cq?cq[2]:(ncq?'Next: '+ncq[2]:'All done'),cq?cq[3]+'. '+cq[4]:(ncq?'Opens at level '+ncq[0]+'.':''),{hot:cq&&cq[8],ic:img(cq?cq[7]:ncq?ncq[7]:'inv_misc_note_01'),href:cq?`https://www.wowhead.com/forever/quest=${cq[6]}`:''})+
+  (()=>{const now=CRAFT.filter(c=>c[0]<=LVL&&c[0]>LVL-5),nxt=CRAFT.find(c=>c[0]>LVL);return card(now.length?'Craft now':'Next craft',now.length?now.map(c=>c[1]).join(' · '):(nxt?nxt[1]:'Kit done'),now.length?'Tailoring '+Math.max(...now.map(c=>c[5]))+' · '+[...new Set(now.map(c=>c[6]))].join(' · '):(nxt?'At level '+nxt[0]+', Tailoring '+nxt[5]+' · '+nxt[6]:'Everything up to 150 is made.'),{hot:now.length>0,ic:img('trade_tailoring')})})()+
+  card('Wand / weapon',we[2],we[3],{ic:img(we[5]),q:'q'+we[6],lq:'q'+we[6],href:`https://www.wowhead.com/forever/item=${we[4]}`})+
+  card('Dungeons',ro[0]+'–'+ro[1]+' band',ro[4]);
+ const b=[];if(ntr)b.push(`Next trainer visit <b style="color:var(--acc)">level ${ntr[0]}</b>: ${esc((plan[ntr[0]]||{buy:[]}).buy.join(', ')||'nothing for this build')}`);if(nx&&nx[0]>LVL)b.push(`next talent at <b style="color:var(--acc)">${nx[0]}</b>: ${esc(nx[1])}`);
+ $('nextTxt').innerHTML=b.join(' · ')||'You made it. Welcome to 60.';
+ $('route').innerHTML=ROUTE.map(r=>`<div class="band${r===ro?' now':''}"><span class="lv">${r[0]}–${r[1]}</span><span><span class="z">${esc(r[2])}</span><span class="d" style="display:block">${esc(r[3])}</span></span><span class="d">${esc(r[4])}</span></div>`).join('');
+ const lvs=Object.keys(plan).map(Number).sort((x,y)=>x-y);let tot=0,sav=0,done=0;lvs.forEach(l=>{tot+=plan[l].cost;sav+=plan[l].saved;if(l<=LVL)done+=plan[l].cost});
+ $('trnSum').innerHTML=`${esc(M().name)}: about <b style="color:var(--gold)">${gold(tot)}</b> of training to 60, saving <b style="color:var(--gold)">${gold(sav)}</b> by skipping what this build doesn't use. Spent by level ${LVL}: ${gold(done)}.`;
+ $('trnT').innerHTML=lvs.map(l=>{const r=plan[l];return `<tr style="${l===tr[0]?'background:var(--accGlow)':l>LVL?'':'opacity:.55'}"><td class="lv">${l}${l===RL()?' <span class="mv">RESPEC</span>':''}</td><td>${esc(r.buy.join(', ')||'—')}</td><td>${r.skip.map(s=>`<s>${esc(s[0])}</s><span class="sk">${esc(s[1])}</span>`).join(' ')}</td><td class="num">${gold(r.cost)}</td></tr>`}).join('');
+}
+let CK=[];try{CK=JSON.parse(ls.get('remix-priest-check','[]'))}catch(_){}
+function renderCheck(){$('check').innerHTML=DX(CHECK).map((c,i)=>`<label class="ck${CK[i]?' done':''}"><input type="checkbox" data-ck="${i}" ${CK[i]?'checked':''}><span><span class="lv">${esc(c[0])}</span><span class="t">${esc(c[1])}</span></span></label>`).join('');$('prog').textContent=CK.filter(Boolean).length+'/'+CHECK.length}
+
+/* ===== quests & gear ===== */
+function renderQuests(){
+ $('qcards').innerHTML=CQ.map(q=>`<div class="card${q[8]?' acc':''}"><div class="qc${q[8]?' best':''}">${img(q[7])}<span><span class="k" style="display:block">Level ${q[0]}${q[8]?' · worth it':''}</span><span class="v" style="font-size:21px;display:block">${esc(q[2])}</span></span></div><span class="s"><b>${esc(q[3])}.</b></span><span class="s" style="color:var(--gold)">Reward: ${esc(q[5])}</span></div>`).join('');
+ $('qtable').innerHTML=CQ.map(q=>`<tr><td class="lv">${q[0]}</td><td><a href="https://www.wowhead.com/forever/quest=${q[6]}">${esc(q[2])}</a></td><td>${esc(q[3])}</td><td style="color:var(--muted)">${esc(q[4])}</td><td>${esc(q[5])}</td></tr>`).join('');
+}
+function renderGear(){const S=SFON()?STATS.post:STATS.pre;
+ $('ctable').innerHTML=CRAFT.map(c=>`<tr style="${c[0]<=LVL?'':'opacity:.6'}${c[0]<=LVL&&c[0]>LVL-5?';background:var(--accGlow)':''}"><td class="lv">${c[0]}</td><td><a class="q${c[7]}" href="https://www.wowhead.com/forever/item=${c[2]}">${esc(c[1])}</a></td><td style="color:var(--muted)">${esc(c[3])}</td><td>${esc(c[4])}</td><td class="num">${c[5]}</td><td style="color:var(--muted);white-space:nowrap">${esc(c[6])}</td></tr>`).join('');
+ $('gTitle').textContent=S.title;$('gLede').innerHTML=S.lede;
+ $('gchain').innerHTML=S.chain.map((c,i)=>`${i?'<span class="ar">›</span>':''}<span class="chip${i?'':' top'}">${esc(c)}</span>`).join('');
+ $('grules').innerHTML=S.rules.map(r=>`<li>${r}</li>`).join('');
+ $('gweap').innerHTML=WEAP.map(w=>`<tr style="${LVL>=w[0]&&LVL<=w[1]?'background:var(--accGlow)':''}"><td class="lv">${w[0]}</td><td><a class="q${w[6]}" href="https://www.wowhead.com/forever/item=${w[4]}">${esc(w[2])}</a></td><td style="color:var(--muted)">${esc(w[3])}</td></tr>`).join('');
+}
+
+/* ===== tooltips ===== */
+const tip=$('tip');let tipFor=null;
+function place(el){tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=innerWidth,H=innerHeight;let x=r.right+10,y=r.top-4;if(x+w>W-8)x=r.left-w-10;if(x<8){x=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2));y=r.bottom+8;if(y+h>H-8)y=r.top-h-8}y=Math.max(8,Math.min(H-h-8,y));tip.style.left=x+'px';tip.style.top=y+'px'}
+function spellTip(n){const s=SP[n];if(!s)return talTip(n);const R=DX(ROT[rotKey()]),i=R.pr.findIndex(x=>x[0]===n);
+ const role=i>=0?`#${i+1} in your priority: ${R.pr[i][1].replace(/<[^>]+>/g,'')}`:R.op.some(x=>x[0]===n)?'Part of every pull':R.aoe.some(x=>x[0]===n)?'Used on over-pulls':R.pre.some(x=>x[0]===n)?'Before you pull':'';
+ return `<div class="tt-ic"><img src="${IC(s[1])}" alt=""><div><div class="tt-n">${esc(n)}</div><div class="tt-r">${esc(s[2])}</div></div></div><div class="tt-d">${esc(s[3])}</div>${role?`<div class="tt-why">${esc(role)}</div>`:''}${avail(n)?'':`<div class="tt-b skip">Not available at level ${LVL} yet</div>`}`}
+const TIPSEL='[data-sp],[data-tal],[data-tw]';
+function showTip(el){tip.innerHTML=el.dataset.tw?twTip(el.dataset.tw):el.dataset.tal?talTip(el.dataset.tal):spellTip(el.dataset.sp);tipFor=el;place(el)}
+const hideTip=()=>{tip.hidden=true;tipFor=null};
+let lastPT='mouse',wasShown=false;
+document.addEventListener('pointerdown',e=>{lastPT=e.pointerType;const s=e.target.closest(TIPSEL);wasShown=!!s&&tipFor===s;if(!s)hideTip()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const s=e.target.closest(TIPSEL);if(s&&s!==tipFor)showTip(s)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const s=e.target.closest(TIPSEL);if(s&&!s.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{if(lastPT==='touch')return;const s=e.target.closest&&e.target.closest(TIPSEL);if(s)showTip(s)});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('click',e=>{const s=e.target.closest(TIPSEL);if(s&&lastPT==='touch'&&!wasShown&&!s.classList.contains('slot')){wasShown=true;e.preventDefault();e.stopImmediatePropagation();showTip(s)}},true);
+$('main').addEventListener('scroll',hideTip,{passive:true});
+function linkify(root){root.querySelectorAll('b').forEach(b=>{const t=b.textContent.trim();if((SP[t]||findT(t)[1])&&!b.closest('[data-sp],[data-tal]')){b.dataset.sp=t;b.classList.add('spl');b.tabIndex=0}})}
+
+/* ===== routing, build, level ===== */
+const VIEWS=['home','play','talents','level','quests','gear'];
+function go(v){if(!VIEWS.includes(v))v='home';VIEW=v;
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+ document.querySelectorAll('.rail [data-go]').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('main').scrollTop=0;hideTip();try{history.replaceState(null,'','#'+v)}catch(_){}}
+function renderBuilds(){$('builds').innerHTML=SPECS.map(s=>`<button type="button" class="bld" data-setspec="${s}" aria-pressed="${s===SPEC}"><img src="${IC(META[s].icon)}" alt=""><span class="t">${META[s].name}</span><span class="r">${META[s].role} · ${META[s].split}</span></button>`).join('')}
+function renderAll(){renderCheck();renderHome();renderPlay();renderTal();renderLevel();renderGear();$('lvTop').textContent=LVL}
+function setSpec(s){if(!META[s])s='pure';SPEC=s;document.body.dataset.spec=s;selTal=null;ls.set('remix-priest-spec2',s);renderBuilds();$('talSel').value=TAL;$('coreImg').src=IC(META[s].icon);document.title=META[s].name+' · Priest Levelling';renderAll();updAskCtx()}
+function setTal(v){TAL=Math.max(0,Math.min(5,v));ls.set('remix-priest-talented',TAL);buildOrd();$('talSel').value=TAL;renderAll();updAskCtx()}
+$('talSel').addEventListener('change',e=>setTal(+e.target.value));
+function setLvl(L){LVL=Math.max(1,Math.min(60,L));ls.set('remix-priest-lvl',LVL);renderAll();updAskCtx()}
+$('lvl').addEventListener('input',e=>setLvl(+e.target.value));
+$('lvUp').addEventListener('click',()=>setLvl(LVL+1));$('lvDn').addEventListener('click',()=>setLvl(LVL-1));
+document.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){CK[+e.target.dataset.ck]=e.target.checked;ls.set('remix-priest-check',JSON.stringify(CK));renderCheck()}});
+document.addEventListener('click',e=>{const t=e.target;
+ const tl=t.closest('[data-talented]');if(tl){setTal(+tl.dataset.talented);return}
+ const ss=t.closest('[data-setspec]');if(ss){setSpec(ss.dataset.setspec);return}
+ const sl=t.closest('[data-setlvl]');if(sl){setLvl(+sl.dataset.setlvl);return}
+ const g=t.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const si=t.closest('[data-sit]');if(si){SIT=si.dataset.sit;ls.set('remix-priest-sit',SIT);renderPlay();return}
+ const kt=t.closest('[data-tal]');if(kt){selTal=kt.dataset.tal;if(VIEW!=='talents')go('talents');renderTal();return}
+ const cp=t.closest('[data-copy]');if(cp){const pre=cp.closest('.macro').querySelector('pre');(navigator.clipboard?navigator.clipboard.writeText(pre.textContent):Promise.reject()).then(()=>{cp.textContent='Copied ✓';setTimeout(()=>cp.textContent='Copy',1400)}).catch(()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Selected · Ctrl+C'})}});
+
+/* ===== search ===== */
+let PIDX=null,PSEL=0,PRES=[];
+function buildIndex(){const I=[];
+ for(const n in SP)I.push({ty:'Spell',n,d:SP[n][3],img:IC(SP[n][1]),act:()=>{go('play');setTimeout(()=>{const el=$('fight').querySelector(`[data-sp="${CSS.escape(n)}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');showTip(el)}},60)}});
+ for(const k in TREES)TREES[k].t.forEach(t=>I.push({ty:'Talent · '+TREES[k].name,n:t[0],d:t[4],img:IC(t[5]),act:()=>{selTal=t[0];go('talents');renderTal()}}));
+ CQ.forEach(q=>I.push({ty:'Quest',n:q[2],d:q[3]+' · '+q[5],img:IC(q[7]),act:()=>go('quests')}));
+ const P=(n,d,v,sit)=>I.push({ty:'Section',n,d,img:'',act:()=>{if(sit){SIT=sit;renderPlay()}go(v)}});
+ P('Single-mob priority','Play','play','pull');P('Over-pulls','Play → Over-pull','play','packs');P('Buffs before you pull','Play → Buffs','play','buffs');P('Rules & tricks','Play → Rules','play','rules');P('Macros','Copy-paste','play','macros');
+ P('Overview','Home','home');P('Legacy Talented setting','Talents','talents');P('Respec into Shadow','Talents','talents');P('Level plan & route','Level','level');P('Trainer: what to buy','Level','level');P('Ding checklist','Level','level');P('Class quests','Orgrimmar','quests');P('Stat priority & wands','Gear','gear');P('Twink kit','Gear','gear');P('Tailoring kit · Shadow set','Gear','gear');P('Troll perks','Gear','gear');
+ SPECS.forEach(s=>I.push({ty:'Build',n:META[s].name,d:META[s].role+' · '+META[s].split,img:IC(META[s].icon),act:()=>setSpec(s)}));return I}
+function openPal(){PIDX=PIDX||buildIndex();$('pal').hidden=false;$('palIn').value='';palRender('');$('palIn').focus()}
+function closePal(){$('pal').hidden=true}
+function palRender(q){q=q.trim().toLowerCase();PSEL=0;
+ PRES=!q?PIDX.filter(x=>x.ty==='Section'||x.ty==='Build').slice(0,16):PIDX.map(x=>{const n=x.n.toLowerCase();const sc=n===q?0:n.startsWith(q)?1:n.includes(q)?2:(x.d||'').toLowerCase().includes(q)?3:9;return[sc,x]}).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,30).map(a=>a[1]);
+ $('palR').innerHTML=PRES.length?PRES.map((x,i)=>`<button type="button" role="option" data-pi="${i}" aria-selected="${i===PSEL}">${x.img?`<img src="${x.img}" alt="">`:'<span></span>'}<span><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d||'')}</span></span><span class="ty">${esc(x.ty)}</span></button>`).join(''):'<div class="empty">Nothing found. Try a spell, talent or quest.</div>'}
+function palPick(i){const x=PRES[i];if(!x)return;closePal();x.act()}
+$('palIn').addEventListener('input',e=>palRender(e.target.value));
+$('palIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PSEL=Math.max(0,Math.min(PRES.length-1,PSEL+(e.key==='ArrowDown'?1:-1)));$('palR').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-selected',i===PSEL);if(i===PSEL)b.scrollIntoView({block:'nearest'})})}else if(e.key==='Enter')palPick(PSEL);else if(e.key==='Escape')closePal()});
+$('palR').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(b)palPick(+b.dataset.pi)});
+$('pal').addEventListener('click',e=>{if(e.target.id==='pal')closePal()});
+$('srchBtn').addEventListener('click',openPal);
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+ if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openPal()}
+ else if(e.key==='Escape'){if(!$('pal').hidden)closePal();else hideTip()}
+ else if(!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&$('pal').hidden){if(e.key==='1')setSpec('pure');else if(e.key==='2')setSpec('disc');else if(e.key==='['||e.key==='-')setLvl(LVL-1);else if(e.key===']'||e.key==='=')setLvl(LVL+1)}});
+
+/* ===== ask claude ===== */
+let SAMPLE=null,DICT=null,CHAT=[],BUSY=false,micBase='';
+const useCap=n=>(window.claude&&typeof claude.use==='function')?claude.use(n).catch(()=>null):Promise.resolve(null);
+useCap('sample').then(s=>{SAMPLE=s;renderAsk()});
+useCap('dictation').then(d=>{DICT=d;if(d){$('micBtn').hidden=false;d.onPartial(({text})=>{$('askIn').value=(micBase?micBase+' ':'')+text});d.onFinal(({text})=>{micBase=(micBase?micBase+' ':'')+text;$('askIn').value=micBase});d.onState(({state})=>$('micBtn').setAttribute('aria-pressed',state==='listening'))}});
+function updAskCtx(){$('askCtx').textContent='Knows your '+M().name+' build and level '+LVL}
+const SUGG=()=>["What do I press on a single mob?","What do I do at level "+LVL+"?","When do I respec?","Which spell ranks can I skip?"];
+function md(s){let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');let out='',list=null;for(const l of h.split('\n')){const ul=l.match(/^\s*[-•*]\s+(.*)/),ol=l.match(/^\s*\d+[.)]\s+(.*)/);if(ul||ol){const t=ul?'ul':'ol';if(list!==t){if(list)out+=`</${list}>`;out+=`<${t}>`;list=t}out+=`<li>${(ul||ol)[1]}</li>`}else{if(list){out+=`</${list}>`;list=null}if(l.trim())out+=`<p>${l}</p>`}}if(list)out+=`</${list}>`;return out}
+function renderAsk(){const L=$('askLog');
+ if(!SAMPLE&&!CHAT.length){L.innerHTML='<div class="msg a">Ask Claude works when this page is open in Claude. Everything else here works anywhere.</div>';return}
+ L.innerHTML=CHAT.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}${m.err?' err':''}">${m.role==='user'?esc(m.content):md(m.content||'…')}</div>`).join('')+(CHAT.length?'':`<div class="msg a">I can see your <b>${esc(M().name)}</b> build at level <b>${LVL}</b>. Ask me anything while you level.</div><div class="sugg">${SUGG().map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
+ linkify(L);L.scrollTop=L.scrollHeight}
+function ctx(){const R=DX(ROT[rotKey()]),st=s=>s.map((x,i)=>`${i+1}. ${x[0]} (${String(x[1]).replace(/<[^>]+>/g,'')})`).join('\n');const {h,nx}=have();const plan=trainPlan();
+ return `BUILD: ${M().name} ${M().split} (${M().role}). LEVEL: ${LVL}. ${META[SPEC].p2?'Respec into Shadow at level '+RL()+' (when 31 points are available).':'No respec: Shadowform at level '+firstLvl(SPEC,'Shadowform')+'.'} Phase now: ${R.lbl}.
+${M().note.replace(/<[^>]+>/g,'')}
+EVERY PULL:\n${st(R.op)}\nPRIORITY:\n${st(R.pr)}\nOVER-PULLS:\n${st(R.aoe)}\nRULES:\n${DX(RULES[rotKey()]).map(r=>'- '+r[0]+': '+r[1].replace(/<[^>]+>/g,'')).join('\n')}
+TALENT PLAN: ${TALS[SPEC].map(t=>`${t[0]}-${t[1]} ${t[2]} ${t[3]}`).join('; ')}. Points now: ${Object.entries(h).map(([k,v])=>k+' '+v).join(', ')||'none'}. Next: ${nx?nx[1]+' at '+nx[0]:'none'}. Legacy Talented ${TAL}/5.
+TAILORING SHADOW KIT: ${CRAFT.map(c=>`${c[0]} ${c[1]} (${c[3]}, ${c[4]}; skill ${c[5]}; ${c[6]})`).join(' | ')}.
+TRAINER (buy | skip): ${Object.keys(plan).map(l=>`${l}: ${plan[l].buy.join(', ')} | ${plan[l].skip.map(s=>s[0]+' ('+s[1]+')').join(', ')}`).join(' || ')}
+CLASS QUESTS: ${CQ.map(q=>`${q[0]} ${q[2]} (${q[3]}): ${q[4]} Reward ${q[5]}`).join(' | ')}
+ROUTE: ${ROUTE.map(r=>`${r[0]}-${r[1]} ${r[2]} (${r[3]}; ${r[4]})`).join(' | ')}
+WANDS/WEAPONS: ${WEAP.map(w=>`${w[0]}-${w[1]} ${w[2]}: ${w[3]}`).join(' | ')}
+OTHER PAGE TEXT:\n${document.querySelector('.view[data-v="gear"]').innerText.replace(/\n{2,}/g,'\n')}`}
+const SYS=()=>`You are Claude, built into a WoW Forever (Classic-era rules with Forever changes: Penance, Devouring Plague/Fear Ward/Shadow Word: Death baseline, Improved Mind Flay, Devouring Contagion, a stronger Shadowform, Meditation at 50%) Troll Priest levelling guide. The player is twinking this alt from a main and reads you on a second screen. Answer from the guide data first; use general Classic knowledge only where the guide is silent, and say when something isn't confirmed for Forever. The guide is based on Toleduck's Mobalytics guide and has not been checked against the Priest Discord. Never invent numbers, quest steps or item names. Be short: 2–6 lines or a few bullets, plain words, spell names exactly as in game, **bold** for key spells. To show part of the guide call open_section; to change level call set_level; to switch build call set_build. Today is ${new Date().toDateString()}.\n\nTWINK DATA: ${twCtx()}\n\nGUIDE DATA\n${ctx()}`;
+const TOOLS=[
+ {name:'open_section',description:'Show a part of the guide. view: home|play|talents|level|quests|gear. For play, situation: pull|packs|buffs|rules|macros.',inputSchema:{type:'object',properties:{view:{type:'string',enum:VIEWS},situation:{type:'string',enum:['pull','packs','buffs','rules','macros']}},required:['view']},execute:i=>{if(i.situation){SIT=i.situation;renderPlay()}go(i.view);return {ok:true}}},
+ {name:'set_level',description:'Set the player level (1-60) everywhere in the guide.',inputSchema:{type:'object',properties:{level:{type:'integer',minimum:1,maximum:60}},required:['level']},execute:i=>{setLvl(i.level);return {ok:true,level:LVL}}},
+ {name:'set_build',description:'Switch build: pure (Shadow 10-60, no respec, default), or disc (Disc then respec to Shadow).',inputSchema:{type:'object',properties:{build:{type:'string',enum:SPECS}},required:['build']},execute:i=>{setSpec(i.build);return {ok:true}}}];
+async function ask(q){q=(q||'').trim();if(!q||BUSY)return;
+ if(!SAMPLE){CHAT.push({role:'user',content:q},{role:'assistant',content:'Ask Claude only works when this page is open in Claude.',err:1});renderAsk();return}
+ BUSY=true;$('askIn').value='';micBase='';CHAT.push({role:'user',content:q});const ans={role:'assistant',content:''};CHAT.push(ans);renderAsk();
+ const hist=CHAT.filter(m=>!m.err&&m!==ans).map(m=>({role:m.role,content:m.content}));hist[0]={role:'user',content:SYS()+'\n\nPLAYER: '+hist[0].content};
+ try{const r=await SAMPLE(hist,{cache:false,modelTier:'default',tools:TOOLS,onText:({text})=>{ans.content=text;const last=$('askLog').lastElementChild;if(last){last.innerHTML=md(text);$('askLog').scrollTop=1e9}}});ans.content=r.text||ans.content||'(no answer)'}
+ catch(e){ans.err=1;ans.content=e&&e.code==='not_granted'?'Ask Claude needs your permission to run. Try again and allow it.':e&&e.code==='rate_limited'?'Too many questions at once. Give it a minute.':(e&&e.text)||'Something went wrong. Try again.'}
+ BUSY=false;renderAsk()}
+function toggleAsk(on){const a=$('ask');a.hidden=on===undefined?!a.hidden:!on;$('askBtn').setAttribute('aria-pressed',!a.hidden);if(!a.hidden){renderAsk();$('askIn').focus()}}
+$('askBtn').addEventListener('click',()=>toggleAsk());$('askClose').addEventListener('click',()=>toggleAsk(false));
+$('askGo').addEventListener('click',()=>ask($('askIn').value));
+$('askIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('askIn').value)}});
+$('askLog').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+$('micBtn').addEventListener('click',()=>{if(!DICT)return;if($('micBtn').getAttribute('aria-pressed')==='true'){DICT.stop().catch(()=>{});return}micBase=$('askIn').value.trim();DICT.start().catch(e=>{if(e&&e.code==='not_granted')$('micBtn').hidden=true})});
+
+/* ===== hero scene: parallax + rising motes (gold from the shield, violet from the dots) ===== */
+(()=>{const hero=$('hero'),cv=$('motes'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=0,P=[];
+ const lyr=[...hero.querySelectorAll('.lyr')];
+ hero.addEventListener('pointermove',e=>{if(RM)return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;lyr.forEach(g=>{const d=+g.dataset.d;g.style.transform=`translate(${-x*d*1.6}px,${-y*d*.8}px)`})});
+ hero.addEventListener('pointerleave',()=>lyr.forEach(g=>g.style.transform=''));
+ let NARROW=false;const svg=hero.querySelector('svg');
+ function size(){NARROW=innerWidth<=900;svg.setAttribute('preserveAspectRatio',NARROW?'xMaxYMid slice':'xMidYMid slice');const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+ function map(x,y){const sc=Math.max(W/1200,H/520),ox=NARROW?W-1200*sc:(W-1200*sc)/2,oy=(H-520*sc)/2;return [ox+x*sc,oy+y*sc,sc]}
+ function spawn(){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),v=Math.random()<.35;
+  return v?{x:1090+(Math.random()-.5)*340,y:420+Math.random()*30,vx:(Math.random()-.5)*.2,vy:-.12-Math.random()*.25,life:0,max:220+Math.random()*200,s:.8+Math.random()*1.4,g:1}
+  :{x:760+Math.cos(a)*170*r,y:452+Math.sin(a)*34*r,vx:(Math.random()-.5)*.2,vy:-.3-Math.random()*.6,life:0,max:150+Math.random()*170,s:.8+Math.random()*2,g:0}}
+ for(let i=0;i<90;i++){const p=spawn();p.life=Math.random()*p.max;P.push(p)}
+ function tick(){requestAnimationFrame(tick);if(!hero.closest('.view').classList.contains('on'))return;cx.clearRect(0,0,W,H);
+  for(const p of P){p.life++;p.x+=p.vx+Math.sin((p.life+p.x)*.03)*.15;p.y+=p.vy;if(p.life>p.max){Object.assign(p,spawn())}
+   const t=p.life/p.max,al=Math.sin(Math.PI*t)*(p.g?.7:.85),[X,Y,sc]=map(p.x,p.y),rr=p.s*sc*1.4;
+   const gr=cx.createRadialGradient(X,Y,0,X,Y,rr*3);gr.addColorStop(0,p.g?`rgba(236,220,255,${al})`:`rgba(255,244,210,${al})`);gr.addColorStop(.35,p.g?`rgba(180,140,255,${al*.5})`:`rgba(243,217,139,${al*.5})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+   cx.fillStyle=gr;cx.beginPath();cx.arc(X,Y,rr*3,0,7);cx.fill()}}
+ size();addEventListener('resize',size);const ro=new ResizeObserver(size);ro.observe(cv);
+ if(!RM)tick();
+})();
+
+%TWINKJS%
+
+/* ===== boot ===== */
+renderQuests();renderCheck();linkify(document);
+if(!SITS.some(s=>s[0]===SIT))SIT='pull';
+setSpec(SPEC);
+const hv=(location.hash||'').slice(1);go(VIEWS.includes(hv)?hv:'home');
+addEventListener('hashchange',()=>{const v=(location.hash||'').slice(1);if(VIEWS.includes(v)&&v!==VIEW)go(v)});
+}
+</script>
+</body>
+</html>
