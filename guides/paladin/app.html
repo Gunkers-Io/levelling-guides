@@ -495,8 +495,7 @@ ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
     <div id="nextTxt" style="font-size:14px;color:var(--muted)"></div>
   </div>
   <div class="cols2">
-    <div class="panel"><span class="k">Route · level bands, not a script</span><div class="route" id="route"></div>
-      <a href="https://www.wowhead.com/forever/world-map" style="font-size:13px">Open the WoW Forever world map on Wowhead ↗</a></div>
+    <div class="panel"><span class="k">Route</span><div class="route" id="route"></div></div>
     <div class="panel"><span class="k">Ding checklist <span id="prog" style="color:var(--gold)"></span></span><div class="check" id="check"></div></div>
   </div>
 </section>
@@ -727,7 +726,7 @@ const CQ=[[8,11,"A Second Home","Shari Stilwell, Brill","Sends you to Bandarion 
  [40,49,"A Paladin's Steed","Report to Danitha, Bandarion Keep","Learn to summon your Warhorse.","Summon Warhorse (free)",94971,"spell_nature_swiftness",1],
  [50,59,"The Reliquary of Tyr","Knight of Mourning, Bandarion Keep","Blackmaw Hold dungeon. Pick up at 50.","Sword of Mourning (2H)",99187,"inv_sword_25"],
  [60,60,"An Offering of Vengeance","Forsaken Charger chain","Horse feed from Nathanos (Eastern Plaguelands), then Tendris Warpwood in Dire Maul.","Forsaken Charger",97182,"ability_mount_charger",1]];
-const ROUTE=[[1,5,"Deathknell","Tirisfal Glades","Undead start. Mining for Dummies quest."],[6,9,"Brill","Tirisfal Glades","A Second Home at 8 (Shari Stilwell)."],[10,12,"Bandarion Keep","Whispering Wood","Class hub. Redemption quest at 12."],[13,17,"Silverpine or Barrens","Sepulcher · Crossroads","Ragefire Chasm. Ruins of Lordaeron (15–20, new)."],[18,25,"Silverpine Forest","Sepulcher, Fenris Keep","Class chain. Wailing Caverns, Shadowfang Keep, Blackfathom Deeps."],[26,29,"Hillsbrad · Ashenvale","Thousand Needles, Stonetalon","Excavation Site (28–30, new)."],[30,37,"Stranglethorn · Desolace","Arathi, Badlands, Swamp of Sorrows","Razorfen Kraul, City of Dalaran (new), Gnomeregan."],[38,44,"The Riverglades (new)","Dustwallow, Tanaris","Warhorse at 40. Krol'dok, Drowned City, Zul'Farrak."],[45,52,"Feralas · Hinterlands","Un'Goro, Azshara","Uldaman, Maraudon, Alcaz Prison (new), Sunken Temple."],[53,60,"Plaguelands · Burning Steppes","Winterspring, Hyjal at 60","Blackrock Depths, Blackmaw Hold (new)."]];
+const RUN=%RUN%;const ROUTE=RUN.map(r=>[r.a,r.b,r.n,r.d?'Dungeon':'Questing',r.t+(r.p.length?' Quests: '+r.p.join(', ')+'.':'')]);
 const WEAP={
  prot:[[1,9,"Any damage upgrade","Gear has few stats before 30.",0,""],[10,29,"One-hander + shield","Seal of Fury absorb, Redoubt and mana from blocks all need the shield.",0,"inv_shield_06"],[30,41,"Spell Power one-hander","More AoE damage and threat. Carry a DPS one for single mobs if you like.",0,""],[42,57,"Flurry Axe","BoE epic, Auction House. Or your best Spell Power one-hander.",871,"inv_axe_17",4],[58,60,"Hammer of the Fallen Thane","68 Spell Power. Eastern Plaguelands chain ending in Stratholme. Any faction.",227935,"",3]],
  ret:[[1,19,"Slowest two-hander","3.3+ speed; faster only for 15%+ more DPS.",0,"inv_hammer_04"],[20,49,"Wolfsbane","Silverpine class chain. Paladin-only, 3.4 speed, holy proc.",267369,"inv_sword_25",3],[50,60,"Sword of Mourning","The Reliquary of Tyr (Blackmaw Hold). +22 Strength, +18 spell power.",286408,"inv_sword_25",3]]};
@@ -796,8 +795,8 @@ function renderPlay(){
  $('fight').innerHTML=h;linkify($('fight'));renderSide();
 }
 function renderSide(){
- const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL);
- $('status').innerHTML=`<button type="button" class="stc" data-go="level"><span class="k">Quest in</span><span class="v">${esc(ro[2])}</span><span class="s">${esc(ro[3])}</span></button>
+ const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL),cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=rtNow();
+ $('status').innerHTML=`<button type="button" class="stc" data-go="level"><span class="k">Now</span><span class="v">${esc(ro[2])}</span><span class="s">${esc(ro[3])}</span></button>
  <button type="button" class="stc" data-go="level"><span class="k">${tr[0]===LVL?'Train now':'Next trainer'}</span><span class="v">${tr[0]===LVL?'Level '+LVL:(ntr?'Level '+ntr[0]:'Done')}</span><span class="s">${esc(tr[0]===LVL?tr[1]:(ntr?ntr[1]:''))}</span></button>
  <button type="button" class="stc wide nx" data-go="talents"><span class="k">${nx?'Next talent · level '+nx[0]:'Talents'}</span><span class="v">${nx?esc(nx[1])+' '+((h[nx[1]]||0)+1)+'/'+FIN[SPEC][nx[1]]:'All 51 spent'}</span></button>
  <button type="button" class="stc wide" data-go="quests"><span class="k">Class quest</span><span class="v">${esc(cq?cq[2]:(ncq?ncq[2]+' at '+ncq[0]:'All done'))}</span><span class="s">${esc(cq?cq[3]:'')}</span></button>`;
@@ -842,13 +841,13 @@ function renderLevel(){
  $('lvl').value=LVL;$('lvBig').textContent=LVL;
  const {h,nx}=have(),tr=[...TRAIN].reverse().find(t=>t[0]<=LVL),ntr=TRAIN.find(t=>t[0]>LVL);
  const ta=TALS[SPEC].find(t=>LVL>=t[0]&&LVL<=t[1]),tt=ta?findT(ta[2])[1]:null;
- const cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=[...ROUTE].reverse().find(r=>r[0]<=LVL),we=WEAP[SPEC].find(w=>LVL>=w[0]&&LVL<=w[1]);
+ const cq=[...CQ].reverse().find(q=>q[0]<=LVL&&LVL<=q[1]),ncq=CQ.find(q=>q[0]>LVL),ro=rtNow(),we=WEAP[SPEC].find(w=>LVL>=w[0]&&LVL<=w[1]);
  $('cards').innerHTML=card(tr[0]===LVL?'Train now':'Latest training',tr[1],tr[2],{hot:tr[0]===LVL&&[10,20].includes(LVL)})+
   card('Talent',ta?ta[2]+' '+(h[ta[2]]||0)+'/'+FIN[SPEC][ta[2]]:'No talents yet',ta?(ta[4]==='big'?'Power spike. Take it now.':ta[4]==='flex'?'Flex point.':TREES[findT(ta[2])[0]].name+' tree.'):'First point at '+(10-TAL)+': '+ORD[SPEC][0][1]+'.',{hot:ta&&ta[4]==='big',ic:tt?img(tt[5]):'',q:'tal',href:tt?`https://www.wowhead.com/forever/spell=${tt[6]}`:''})+
   card('Class quest',cq?cq[2]:(ncq?'Next: '+ncq[2]:'All done'),cq?cq[3]+'. '+cq[4]:(ncq?'Opens at level '+ncq[0]+'.':'Enjoy the charger.'),{hot:cq&&cq[8],ic:img(cq?cq[7]:ncq?ncq[7]:''),href:cq&&cq[6]?`https://www.wowhead.com/forever/quest=${cq[6]}`:''})+
   (()=>{const now=CRAFT[SPEC].filter(c=>c[0]<=LVL&&c[0]>LVL-5),nxt=CRAFT[SPEC].find(c=>c[0]>LVL);return card(now.length?'Craft now':'Next craft',now.length?now.map(c=>c[1]).join(' · '):(nxt?nxt[1]:'Kit done'),now.length?now.map(c=>c[5]).filter((v,i,a)=>a.indexOf(v)===i).join(' · '):(nxt?'At level '+nxt[0]+' · '+nxt[5]:'Everything up to 30 is made.'),{hot:now.length>0,ic:img('inv_hammer_04')})})()+
   card('Weapon',we[2],we[3],{ic:img(we[5]),q:we[6]?'q'+we[6]:'',lq:we[6]?'q'+we[6]:'',href:we[4]?`https://www.wowhead.com/forever/item=${we[4]}`:''})+
-  card('Dungeons',ro[0]+'–'+ro[1]+' band',ro[4]);
+  card(ro[3]+' · '+ro[0]+(ro[1]>ro[0]?'–'+ro[1]:''),ro[2],ro[4]);
  const b=[];if(ntr)b.push(`Next trainer visit <b style="color:var(--acc)">level ${ntr[0]}</b>: ${esc(ntr[1])}`);if(nx&&nx[0]>LVL)b.push(`next talent at <b style="color:var(--acc)">${nx[0]}</b>: ${esc(nx[1])}`);
  $('nextTxt').innerHTML=b.join(' · ')||'You made it. Welcome to 60.';
  $('route').innerHTML=ROUTE.map(r=>`<div class="band${r===ro?' now':''}"><span class="lv">${r[0]}–${r[1]}</span><span><span class="z">${esc(r[2])}</span><span class="d" style="display:block">${esc(r[3])}</span></span><span class="d">${esc(r[4])}</span></div>`).join('');

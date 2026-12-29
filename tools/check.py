@@ -28,6 +28,7 @@ with sync_playwright() as p:
             if not pg.evaluate("()=>!!document.querySelector('.h3d')"):bad.append((k,t,'no 3D figure'))
             if k=='priest' and t=='d' and 'Shadowform at 35' not in pg.evaluate("()=>document.getElementById('hTags').textContent"):bad.append('Shadowform not at 35')
             if k=='paladin' and t=='d' and 'Seal of Command at 17' not in pg.evaluate("()=>document.getElementById('hTags').textContent"):bad.append('Seal of Command not at 17')
+            if pg.evaluate("()=>/Modelled hours/.test(document.body.textContent)"):bad.append((k,'comparison still there'))
             if er:bad.append((k,t,er[:3]))
             pg.close()
 print('\n'.join(map(str,bad)) or 'all checks passed');sys.exit(bool(bad))

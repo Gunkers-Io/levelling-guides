@@ -11,12 +11,12 @@ Three interactive guides, one page each: **Druid**, **Paladin** and **Priest**. 
 | `guides/<class>/` | The page for each class (`app.html`) and its icons |
 | `shared/` | Used by all three: the twinked kit (`twink.js`, `twink.css`), class settings (`config.py`), the 3D figure (`hero3d.js`, `figures.js`) |
 | `data/` | The buyable gear path, its icons, and the quests used by the model |
-| `model/` | The levelling speed model behind the hours in the guides |
+| `model/` | The levelling speed model behind the enchant and talent choices |
 | `site/` | What the website serves. `index.html` (the start page) is edited by hand; the three guides are built |
 
 ## Change something
 
-1. Edit `guides/`, or `shared/config.py` for enchants, buffs, travel speed and hours.
+1. Edit `guides/`, or `shared/config.py` for enchants, buffs and travel speed, or `shared/route.py` for the route.
 2. `python3 tools/build.py`
 3. `pip install playwright && playwright install chromium && python3 tools/check.py` opens every tab at levels 1, 20, 35 and 60, on desktop and phone.
 
@@ -26,24 +26,20 @@ Only when the 3D figure changes: `npm i && npm run bundle`, then build again and
 
 New game data: `python3 tools/gen_twink.py <wowsims/forever>/assets/database/db.json`, then `python3 tools/geticons.py <clone of Gethe/wow-ui-textures>`.
 
+## The route
+
+`shared/route.py` holds the outline: the order and level bands of RestedXP's Forever Horde Dungeon Guide, summed up in our own words, plus our class notes. It leaves out the steps on purpose. For those, use [RestedXP](https://www.restedxp.com).
+
 ## The model
 
-Solo hours from 20 to 60, fully twinked and questing. For comparing classes, not a forecast: nothing has been timed in game.
-
-| | No world buffs | Dragonslayer and Warchief's |
-|---|---|---|
-| Feral Druid | 74 | 69 |
-| Ret Paladin | 76 | 69 |
-| Shadow Priest | 78 | 74 |
-
-Treat these as close to a tie. Run it with a clone of [wowsims/forever](https://github.com/wowsims/forever):
+`model/` compares levelling speed across classes. The guides use it for enchant and talent choices. Nothing in it has been timed in game. Run it with a clone of [wowsims/forever](https://github.com/wowsims/forever):
 
 ```
 export WSF=path/to/forever
 cd model && python3 parse.py && python3 quest.py
 ```
 
-`all9.py` covers kill speed for all nine classes and `q2.py` the stress tests. Quest objectives and distances come from the Classic 1.12 database, [cmangos/classic-db](https://github.com/cmangos/classic-db); `quest_db.py` extracts them. They are Classic quests, not Forever's own.
+Quest objectives and distances come from the Classic 1.12 database, [cmangos/classic-db](https://github.com/cmangos/classic-db); `quest_db.py` extracts them. They are Classic quests, not Forever's own.
 
 ## Credit and licence
 
