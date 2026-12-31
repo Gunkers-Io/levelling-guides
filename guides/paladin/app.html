@@ -539,7 +539,7 @@ ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
       <li><b>20–39:</b> Briny Seafood Stew or Nightfin Soup, Lesser Wizard Oil, Enchant Weapon – Recovery.</li>
       <li><b>40–60:</b> Baked Salmon, Brilliant Wizard Oil, Major Healing Potion, Mageblood Elixir.</li></ul></div>
   </div>
-  <footer class="foot">Built 20 Nov 2026. Sources: Paladin Forever and Classic Discord (#wf-tank pins, 12–19 Nov), <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/tank-leveling-tips">Wowhead Prot levelling (Riyani, 6 Nov)</a>, <a href="https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide">Mobalytics Paladin levelling (yumytv, 12 Nov)</a>, <a href="https://worldofwarcraft.blizzard.com/news/24302099">Blizzard Paladin deep dive</a>, Wowhead Forever talent calculator, tooltips and quest data. Lines marked <span class="unv">OUR PICK</span> are our own choices. Route bands are not tested in game.</footer>
+  <footer class="foot">Advice and numbers rechecked 31 Dec 2026. Talent text and item stats: <a href="https://github.com/wowsims/forever">WoWSims Forever</a>. Sources: Paladin Forever and Classic Discord (#wf-tank pins, 12–19 Nov), <a href="https://www.wowhead.com/forever/guide/classes/paladin/protection/tank-leveling-tips">Wowhead Prot levelling (Riyani, 6 Nov)</a>, <a href="https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide">Mobalytics Paladin levelling (yumytv, 12 Nov)</a>, <a href="https://worldofwarcraft.blizzard.com/news/24302099">Blizzard Paladin deep dive</a>, Wowhead Forever talent calculator, tooltips and quest data. Lines marked <span class="unv">OUR PICK</span> are our own choices. Route bands are not tested in game.</footer>
 </section>
 
 </main>
@@ -567,7 +567,7 @@ const BOOK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.o
 
 /* ===== spells (Wowhead Forever tooltips, rank 1 unless noted) ===== */
 const SP={
- "Seal of Fury":[1311649,"spell_holy_retributionaura","Level 10 · 30 sec","Melee attacks deal extra Holy damage. With a shield equipped, each hit also gives an absorb shield of 50% of that Holy damage. Judging it deals Holy damage and taunts the target for 3 sec."],
+ "Seal of Fury":[1311649,"spell_holy_retributionaura","Level 10 · 30 sec","Melee attacks deal extra Holy damage. With a shield equipped, each hit also gives an absorb shield equal to that Holy damage. Judging it deals Holy damage and taunts the target for 3 sec."],
  "Seal of Righteousness":[20154,"ability_thunderbolt","Level 1 · 30 sec","Each melee attack deals extra Holy damage. Slower weapons deal more per swing."],
  "Seal of Command":[20375,"ability_warrior_innerrage","Ret talent · 30 sec","Chance on hit to deal extra Holy damage equal to 70% of weapon damage."],
  "Seal of Wisdom":[20166,"spell_holy_righteousnessaura","Level 38 · 30 sec","Melee attacks can restore mana. Its Judgement lets attacks on the target restore mana."],
@@ -602,11 +602,11 @@ const TREES={
  ["Improved Seals",2,3,5,"Increases the damage done by your Seals and Judgements by 15%.","ability_thunderbolt",20224],
  ["Purifying Power",2,4,2,"Cleanse and Purify cost 20% less; Exorcism and Holy Wrath cooldowns 33% shorter.","spell_holy_purifyingpower",429144],
  ["Divine Favor",3,1,1,"Your next Flash of Light, Holy Light or Holy Shock is a guaranteed critical.","spell_holy_heal",20216],
- ["Illumination",3,2,5,"Critical heals return 50% of the spell's base mana cost.","spell_holy_greaterheal",20210,"Reverence"],
+ ["Illumination",3,2,5,"Critical heals return 70% of the spell's base mana cost.","spell_holy_greaterheal",20210,"Reverence"],
  ["Holy Conduit",3,3,2,"Consecration, Holy Wrath, Exorcism and Hammer of Wrath cost 40% less mana.","spell_holy_devineaegis",1237268],
  ["Divine Precision",4,1,2,"Holy spells +8% hit; Silence effects 20% shorter.","spell_holy_mindsooth",1310904],
  ["Infusion of Light",4,2,2,"Holy Shock and Flash of Light crits make your next Holy Light 1.0 sec faster.","ability_paladin_infusionoflight",426065],
- ["Oath of Light",4,3,1,"Swear an Oath on an ally for 5 min, increasing your healing on them.","spell_holy_greaterblessingoflight",1328548],
+ ["Oath of Light",4,3,1,"Swear an Oath on an ally for 1 hour, increasing your healing on them.","spell_holy_greaterblessingoflight",1328548],
  ["Consecrated Ground",5,1,2,"Your Holy spells deal 10% more damage to the first 4 enemies that enter your Consecration.","spell_holy_innerfire",1310905],
  ["Holy Shock",5,2,1,"Blasts an enemy with Holy damage or heals an ally.","spell_holy_searinglight",1311606],
  ["Boundless Light",5,3,2,"Holy Shock crit chance +30% on allies without your Oath of Light.","ability_paladin_sacredcleansing",1328550],
@@ -623,7 +623,7 @@ const TREES={
  ["Shield Specialization",3,3,2,"Shield absorbs 30% more, and blocks restore 4% of your maximum mana, once every 3 sec.","inv_shield_06",20150,"Redoubt"],
  ["Toughness",3,4,5,"Increases your armour value from items by 10%.","spell_holy_devotion",20143],
  ["Swift Judgement",4,1,1,"A second Judgement on its own cooldown. Use it to re-taunt.","ability_paladin_judgementred",1310994,"Templar's Bulwark"],
- ["Improved Righteous Fury",4,2,3,"While Righteous Fury is active, all damage taken is reduced by 9%.","spell_holy_sealoffury",20468],
+ ["Improved Righteous Fury",4,2,3,"While Righteous Fury is active, all damage taken is reduced by 12%.","spell_holy_sealoffury",20468],
  ["Anticipation",4,3,5,"Increases your Defense skill by 20.","spell_magic_lesserinvisibilty",20096],
  ["Stoicism",5,1,2,"Stun and Charm effects on you are 20% shorter.","spell_holy_stoicism",1328546],
  ["Holy Shield",5,2,1,"Block chance +30% for 10 sec; each block deals Holy damage with 20% extra threat. 4 charges.","spell_holy_blessingofprotection",20925],
@@ -679,13 +679,13 @@ buildOrd();
 const ROT={
  prot:{
   op:[["Seal of Fury","Keep it up, shield on"],["Exorcism","Undead/Demon: pull from range"],["Judgement","Off the GCD · taunts"],["Holy Strike","Press with Judgement"],["Consecration","If mana allows"]],
-  aoe:[["Righteous Fury","On before you pull"],["Consecration","As they arrive"],["Holy Shield","From 30, before Holy Strike"],["Judgement","The one that wanders"],["Holy Strike","Every time it's up"],["Templar's Bulwark","Before you're low"]],
+  aoe:[["Righteous Fury","On before you pull"],["Consecration","As they arrive"],["Holy Shield","From {L30}, before Holy Strike"],["Judgement","The one that wanders"],["Holy Strike","Every time it's up"],["Templar's Bulwark","Before you're low"]],
   pre:[["Righteous Fury","Threat, 30 min"],["Retribution Aura","Damage when hit"],["Blessing of Kings","Or Might before 20"],["Seal of Fury","Refresh every 30s"],["Devotion Aura","Only if Ret Aura is covered"]],
   pr:[["Lay on Hands","<b>Emergency:</b> full heal on yourself. 20-minute cooldown.",1],
-   ["Templar's Bulwark","From 20: <b>before</b> you're low. Absorb equal to your max health. Shares Forbearance with Divine Shield.",1],
+   ["Templar's Bulwark","From {L20}: <b>before</b> you're low. Absorb equal to your max health. Shares Forbearance with Divine Shield.",1],
    ["Seal of Fury","Keep it up. The absorb only works with a <b>shield</b>."],
    ["Judgement","Off the global cooldown: press it together with <b>Holy Strike</b> to let the 5-second rule refill mana."],
-   ["Holy Shield","From 30, before Holy Strike: with Shieldsworn (40) Holy Strike triggers it without using a charge."],
+   ["Holy Shield","From {L30}, before Holy Strike: with Shieldsworn ({L40}) Holy Strike triggers it without using a charge."],
    ["Holy Strike","Your main button. Iron Creed adds threat and 6% less damage taken."],
    ["Consecration","2+ mobs, or single targets if mana allows. Full damage on the first 4 only."],
    ["Exorcism","Undead or Demon only. Great opener."],
@@ -695,9 +695,9 @@ const ROT={
   aoe:[["Consecration","2–3 mobs at most"],["Holy Strike","Kill one at a time"],["Judgement","On cooldown"],["Hammer of Justice","Stun the second mob"]],
   pre:[["Blessing of Might","Keep it up"],["Retribution Aura","From 16 (Devotion before)"],["Seal of Righteousness","Or Seal of Command"]],
   pr:[["Lay on Hands","<b>Emergency:</b> full heal on yourself.",1],
-   ["Seal of Command","From 22 keep it up; before that <b>Seal of Righteousness</b>."],
+   ["Seal of Command","From {L22} keep it up; before that <b>Seal of Righteousness</b>."],
    ["Judgement","On cooldown. Off the global cooldown."],
-   ["Holy Strike","On cooldown. Sacred Arbiter (28) makes it refresh your Judgements."],
+   ["Holy Strike","On cooldown. Sacred Arbiter ({L28}) makes it refresh your Judgements."],
    ["Exorcism","Undead or Demon only."],
    ["Hammer of Wrath","From 44, under 20%."],
    ["Consecration","Only with spare mana."]]}
@@ -706,20 +706,21 @@ const RULES={
  prot:[["Four, not ten","Consecration does real damage to the <b>first 4</b> enemies only. Pull 3–4 at or below your level, back to a wall so they stack."],
   ["Blocks are mana","Shield Specialization: each block restores <b>4% mana</b>, once every 3 sec. Casters don't hit you, so pull them in or stun them."],
   ["One bubble a minute","Templar's Bulwark and <b>Divine Shield</b> both apply Forbearance. Lay on Hands is the extra save."],
-  ["No interrupt","Use <b>Hammer of Justice</b> on casters and runners. Shieldsworn (40) lets Holy Strike block spells for 6 sec."],
+  ["No interrupt","Use <b>Hammer of Justice</b> on casters and runners. Shieldsworn ({L40}) lets Holy Strike block spells for 6 sec."],
   ["Seal of Fury, always","Discord pin: stick to <b>Seal of Fury</b> for all Prot levelling to 60. One poster stopped training Seal of Righteousness to save gold."],
   ["Fear breaks pulls","<b>Will of the Forsaken</b> breaks Fear, Charm and Sleep. Save it for packs with fearing casters."]],
  ret:[["Slow two-hander","Mobalytics: weapon damage matters most. Prefer <b>3.3+ speed</b>; a faster one only if it's 15%+ more DPS."],
   ["Single mobs early","Pulling several mobs gives little benefit at low level. Kill one, then the next."],
-  ["Seal of Command","A talent: level 22, or 17 with Talented 5/5. Until then use <b>Seal of Righteousness</b>."],
+  ["Seal of Command","A talent, at level {L22}. Until then use <b>Seal of Righteousness</b>."],
   ["Bubble the fall","<b>Divine Shield</b> and Blessing of Protection stop fall damage: jump off cliffs and zeppelins."],
+  ["Holy Shock can wait","<b>Shockadin</b> is slower solo until about 58: around 20% behind at 30 and 8% at 50 in our model, because it drinks far more. Try it at 60, or if you heal dungeons on the way."],
   ["Tank until 40","Ret can tank early dungeons with a one-hander. The author suggests a real tank build from 40."],
   ["Free mount","The Warhorse at 40 is free, so the gold can buy dual spec."]]
 };
 const MACROS=[["Judgement + Swift Judgement (Discord pin)","#showtooltip Judgement\n/cast [mod:alt] Swift Judgement;Judgement"],["Show threat numbers (Discord pin)","/console threatshownumeric 1"],["Mouseover Hammer of Justice","#showtooltip\n/cast [@mouseover,harm,nodead][] Hammer of Justice"]];
 
 /* ===== level data ===== */
-const TRAIN=[[1,"Seal of Righteousness, Holy Light, Devotion Aura","Start in Deathknell."],[4,"Judgement, Blessing of Might","Judgement is off the global cooldown."],[6,"Holy Strike, Divine Protection, Seal of the Crusader","Holy Strike is your main button."],[8,"Hammer of Justice, Purify","A Second Home opens: go to Brill."],[10,"Seal of Fury, Righteous Fury, Lay on Hands, Blessing of Protection","Big spike. Shield on, tank seal on."],[12,"Holy Strike R2, Blessing of Might R2, Redemption (quest)","Do A Lesson in Divinity."],[14,"Holy Light R3, Blessing of Wisdom","Wisdom when mana is the problem."],[16,"Retribution Aura","Your aura from now on."],[18,"Seal of Fury R2, Blessing of Freedom, Divine Protection R2","Silverpine class chain opens."],[20,"Consecration, Exorcism, Blessing of Kings, Flash of Light, Voice of Truth, Holy Strike R3","Biggest spike."],[22,"Concentration Aura, Seal of Justice, Holy Light R4","Optional Seal of Justice."],[24,"Hammer of Justice R2, Turn Undead, Blessing of Protection R2","Steady upgrades."],[26,"Seal of Fury R3, Retribution Aura R2, Flash of Light R2","Core ranks."],[28,"Holy Strike R4, Exorcism R2","Core ranks."],[30,"Consecration R2, Lay on Hands R2, Seal of Light, Divine Intervention","Holy Shield talent (Prot)."],[32,"Blessing of Might R4","Quiet level."],[34,"Divine Shield, Seal of Fury R4, Flash of Light R3","Shares Forbearance with Bulwark."],[36,"Holy Strike R5, Exorcism R3, Retribution Aura R3","Core ranks."],[38,"Seal of Wisdom, Holy Light R6, Blessing of Protection R3","Mana seal for long fights."],[40,"Consecration R3, Holy Shield R2, Hammer of Justice R3","Warhorse quest at Bandarion Keep."],[42,"Cleanse, Seal of Fury R5, Flash of Light R4","Steady upgrades."],[44,"Hammer of Wrath, Holy Strike R6, Exorcism R4","Execute under 20%."],[46,"Blessing of Sacrifice, Retribution Aura R4, Holy Light R7","Steady upgrades."],[48,"Seal of Wisdom R2","Quiet level."],[50,"Consecration R4, Holy Shield R3, Seal of Fury R6, Holy Wrath, Divine Shield R2","Pick up The Reliquary of Tyr."],[52,"Holy Strike R7, Exorcism R5, Hammer of Wrath R2, Greater Blessing of Might","Steady upgrades."],[54,"Hammer of Justice R4, Holy Light R8, Greater Blessing of Wisdom","Steady upgrades."],[56,"Retribution Aura R5","Quiet level."],[58,"Seal of Fury R7, Flash of Light R6","Last Seal of Fury rank."],[60,"Consecration R5, Holy Shield R4, Holy Strike R8, Greater Blessing of Kings, Holy Wrath R2","Charger chain."]];
+const TRAIN=[[1,"Seal of Righteousness, Holy Light, Devotion Aura","Start in Deathknell."],[4,"Judgement, Blessing of Might","Judgement is off the global cooldown."],[6,"Holy Strike, Divine Protection, Seal of the Crusader","Holy Strike is your main button."],[8,"Hammer of Justice, Purify","A Second Home opens: go to Brill."],[10,"Seal of Fury, Righteous Fury, Lay on Hands, Blessing of Protection","Big spike. Shield on, tank seal on."],[12,"Holy Strike R2, Blessing of Might R2, Redemption (quest)","Do A Lesson in Divinity."],[14,"Holy Light R3, Blessing of Wisdom","Wisdom when mana is the problem."],[16,"Retribution Aura","Your aura from now on."],[18,"Seal of Fury R2, Blessing of Freedom, Divine Protection R2","Silverpine class chain opens."],[20,"Consecration, Exorcism, Blessing of Kings, Flash of Light, Voice of Truth, Holy Strike R3","Biggest spike."],[22,"Concentration Aura, Seal of Justice, Holy Light R4","Optional Seal of Justice."],[24,"Hammer of Justice R2, Turn Undead, Blessing of Protection R2","Steady upgrades."],[26,"Seal of Fury R3, Retribution Aura R2, Flash of Light R2","Core ranks."],[28,"Holy Strike R4, Exorcism R2","Core ranks."],[30,"Consecration R2, Lay on Hands R2, Seal of Light, Divine Intervention","Core ranks."],[32,"Blessing of Might R4","Quiet level."],[34,"Divine Shield, Seal of Fury R4, Flash of Light R3","Shares Forbearance with Bulwark."],[36,"Holy Strike R5, Exorcism R3, Retribution Aura R3","Core ranks."],[38,"Seal of Wisdom, Holy Light R6, Blessing of Protection R3","Mana seal for long fights."],[40,"Consecration R3, Holy Shield R2, Hammer of Justice R3","Warhorse quest at Bandarion Keep."],[42,"Cleanse, Seal of Fury R5, Flash of Light R4","Steady upgrades."],[44,"Hammer of Wrath, Holy Strike R6, Exorcism R4","Execute under 20%."],[46,"Blessing of Sacrifice, Retribution Aura R4, Holy Light R7","Steady upgrades."],[48,"Seal of Wisdom R2","Quiet level."],[50,"Consecration R4, Holy Shield R3, Seal of Fury R6, Holy Wrath, Divine Shield R2","Pick up The Reliquary of Tyr."],[52,"Holy Strike R7, Exorcism R5, Hammer of Wrath R2, Greater Blessing of Might","Steady upgrades."],[54,"Hammer of Justice R4, Holy Light R8, Greater Blessing of Wisdom","Steady upgrades."],[56,"Retribution Aura R5","Quiet level."],[58,"Seal of Fury R7, Flash of Light R6","Last Seal of Fury rank."],[60,"Consecration R5, Holy Shield R4, Holy Strike R8, Greater Blessing of Kings, Holy Wrath R2","Charger chain."]];
 const CQ=[[8,11,"A Second Home","Shari Stilwell, Brill","Sends you to Bandarion Keep, then Touring the Grounds.","Bandarion Keep access",0,""],
  [12,17,"A Lesson in Divinity","Danitha Morr, Bandarion Keep","A trip to the Undercity and back.","Redemption",94441,"spell_holy_resurrection",1],
  [18,26,"Silverpine chain","Danitha Morr → The Sepulcher","Diplomatic Incident, Into Fenris Keep, The Debt, A Moon-Kissed Blade (needs a Kor Gem from an elite quest in Ashenvale), The Moonsilver Blade, Old Fire-Eye.","Wolfsbane (2H, Paladin only)",95140,"inv_sword_25"],
@@ -729,12 +730,12 @@ const CQ=[[8,11,"A Second Home","Shari Stilwell, Brill","Sends you to Bandarion 
 const RUN=%RUN%;const ROUTE=RUN.map(r=>[r.a,r.b,r.n,r.d?'Dungeon':'Questing',r.t+(r.p.length?' Quests: '+r.p.join(', ')+'.':'')]);
 const WEAP={
  prot:[[1,9,"Any damage upgrade","Gear has few stats before 30.",0,""],[10,29,"One-hander + shield","Seal of Fury absorb, Redoubt and mana from blocks all need the shield.",0,"inv_shield_06"],[30,41,"Spell Power one-hander","More AoE damage and threat. Carry a DPS one for single mobs if you like.",0,""],[42,57,"Flurry Axe","BoE epic, Auction House. Or your best Spell Power one-hander.",871,"inv_axe_17",4],[58,60,"Hammer of the Fallen Thane","68 Spell Power. Eastern Plaguelands chain ending in Stratholme. Any faction.",227935,"",3]],
- ret:[[1,19,"Slowest two-hander","3.3+ speed; faster only for 15%+ more DPS.",0,"inv_hammer_04"],[20,49,"Wolfsbane","Silverpine class chain. Paladin-only, 3.4 speed, holy proc.",267369,"inv_sword_25",3],[50,60,"Sword of Mourning","The Reliquary of Tyr (Blackmaw Hold). +22 Strength, +18 spell power.",286408,"inv_sword_25",3]]};
+ ret:[[1,19,"Slowest two-hander","3.3+ speed; faster only for 15%+ more DPS.",0,"inv_hammer_04"],[20,27,"Wolfsbane","Silverpine class chain, done by about 26. Paladin-only, 3.4 speed. Replace it from 28.",267369,"inv_sword_25",3],[28,34,"Ancient Cleaver","Auction House. 3.6 speed, +12 Strength. Or any slow two-hander above 26 damage per second.",286983,"inv_axe_09",3],[35,46,"Fiery War Axe","Auction House epic. 3.6 speed. About 17% faster than Wolfsbane at 40 in our model.",870,"inv_axe_02",4],[47,49,"Taran Icebreaker","Auction House epic, 3.8 speed. Skip it if you will have the Sword of Mourning at 50.",2915,"inv_hammer_02",4],[50,60,"Sword of Mourning","The Reliquary of Tyr (Blackmaw Hold). +22 Strength, +18 spell power. Destiny (52, Auction House) is only about 2% better.",286408,"inv_sword_25",3]]};
 const STATS={
  prot:{title:'Shield first, then Spell Power',lede:'From the Discord pins: <b>below 30 anything goes</b>, then build Spell Power. In the 50s, keep Defense pieces for level-60 dungeons.',
   chain:['Spell Power','Int = Stam','Str = AP','Defense'],rules:['<b>Below 30:</b> gear has few stats. Most damage is white swings, so a big DPS upgrade beats a weak Spell Power weapon.','<b>From 30:</b> Spell Power for AoE damage and threat. Strength still helps white damage.','<b>Enchants:</b> boots speed, weapon, shield Stamina, then chest and bracers.','Upgrade the <b>shield</b> before armour.']},
  ret:{title:'Weapon damage first',lede:'From Mobalytics: <b>weapon damage</b> is the biggest part of your kill speed. Then sustain.',
-  chain:['Weapon dmg','Stam = Spirit','Int (40+)','Str = SP'],rules:['<b>Slow weapon:</b> 3.3+ speed for Seal of Command.','<b>Stamina and Spirit</b> cut downtime.','<b>Intellect</b> from 40, once Champion of the Light is maxed.','Crit, hit and mp5 are great but rare before 60.']}};
+  chain:['Weapon dmg','Stam = Spirit','Int ({L40}+)','Str = SP'],rules:['<b>Slow weapon:</b> 3.3+ speed for Seal of Command.','<b>Stamina and Spirit</b> cut downtime.','<b>Intellect</b> from {L40}, once Champion of the Light is maxed.','Crit, hit and mp5 are great but rare before 60.','<b>Weapon enchant:</b> Fiery Weapon.']}};
 const GOR="Gor'mak · 30 Favor",DROP='Plans: world drop / AH',TRN='BS trainer';
 const CRAFT={
  prot:[[10,"Strange Copper Boots",250621,"Feet","+4 Sta, +5 spell power",TRN,"2 Copper Bar, 4 Strange Dust, 2 Light Leather"],
@@ -763,13 +764,13 @@ const CRAFT={
   [25,"Veteran's Silvered Chain Leggings",250523,"Legs","+11 Str, +7 Agi, +8 Sta",GOR,""],
   [25,"Veteran's Chain Helm",250498,"Head","+12 Str, +11 Sta",DROP,""],
   [30,"Officer's Belt",250556,"Waist","+10 Str, +6 Agi, +7 Sta",TRN,""]]};
-const CHECK=[["Before 1","Enchanted white kit in the mail (Gear tab)"],["Each session","World buffs in a capital before you leave"],["Every level","Talent point, new ranks on bars, repair, food buff up"],["1–10","Mining for Dummies quest before leaving Tirisfal"],["8","A Second Home in Brill, then Bandarion Keep"],["10","First Waylaid Crate: fill it, hand it to Dokimi at the Crossroads camp (Shipping Label: 50 Favor)"],["10","Seal of Fury, Righteous Fury, shield on"],["12","A Lesson in Divinity: in the Undercity, also learn One-Handed Swords from Archibald (War Quarter)"],["16","Retribution Aura on"],["20","Consecration, Kings, Exorcism, Templar's Bulwark"],["Prot","Shield Specialization early: mana from blocks"],["40","Free Warhorse quest, dual spec"],["50","Pick up The Reliquary of Tyr"],["60","Forsaken Charger chain"]];
+const CHECK=[["Before 1","Enchanted white kit in the mail (Gear tab)"],["Each session","World buffs in a capital before you leave"],["Every level","Talent point, new ranks on bars, repair, food buff up"],["1–10","Mining for Dummies quest before leaving Tirisfal"],["8","A Second Home in Brill, then Bandarion Keep"],["10","First Waylaid Crate: fill it, hand it to Dokimi at the Crossroads camp (Shipping Label: 50 Favor)"],["10","Seal of Fury, Righteous Fury, shield on"],["12","A Lesson in Divinity: in the Undercity, also learn swords from Archibald (War Quarter): Two-Handed for Ret, One-Handed for Prot"],["16","Retribution Aura on"],["20","Consecration, Kings and Exorcism"],["{L20}","Prot: Templar's Bulwark"],["Prot","Shield Specialization early: mana from blocks"],["40","Free Warhorse quest, dual spec"],["50","Pick up The Reliquary of Tyr"],["60","Forsaken Charger chain"]];
 
 /* ===== state ===== */
 let SPEC=ls.get('remix-pal-spec2','ret');if(!META[SPEC])SPEC='ret';
 let LVL=Math.max(1,Math.min(60,+ls.get('remix-pal-lvl','10')||10));
 let VIEW='play',SIT=ls.get('remix-pal-sit','pull'),selTal=null;
-const M=()=>JSON.parse(JSON.stringify(META[SPEC]).replace(/\{L(\d+)\}/g,(_,n)=>n-TAL));
+const lvT=o=>JSON.parse(JSON.stringify(o).replace(/\{L(\d+)\}/g,(_,n)=>n-TAL)),M=()=>lvT(META[SPEC]);
 const have=(L=LVL)=>{const n=L>=10-TAL?Math.min(51,L-9+TAL):0,h={},sp={h:0,p:0,r:0};ORD[SPEC].slice(0,n).forEach(o=>{h[o[1]]=(h[o[1]]||0)+1;sp[findT(o[1])[0]]++});return {h,sp,n,nx:ORD[SPEC][n]}};
 const whenTaken=nm=>{const l=ORD[SPEC].filter(o=>o[1]===nm).map(o=>o[0]);return l.length?(l.length>1?`levels ${l[0]}–${l[l.length-1]}`:`level ${l[0]}`):''};
 
@@ -782,15 +783,15 @@ function prio(arr){return '<div class="prio">'+arr.map((x,i)=>`<div class="pr${x
 const ruleHTML=r=>`<div class="rule"><span class="k">${esc(r[0])}</span><span class="s">${r[1]}</span></div>`;
 const macroHTML=m=>`<div class="macro"><div class="h"><span>${esc(m[0])}</span><button type="button" data-copy>Copy</button></div><pre>${esc(m[1])}</pre></div>`;
 function renderPlay(){
- const R=ROT[SPEC];
+ const R=lvT(ROT[SPEC]);
  $('pNum').textContent='PLAY // '+M().name.toUpperCase()+' · '+M().split+' · LEVEL '+LVL;
  $('pTitle').textContent=M().title;$('pLede').innerHTML=M().lede;
  $('sit').innerHTML=SITS.map(([k,l])=>`<button type="button" data-sit="${k}" aria-pressed="${k===SIT}">${l}</button>`).join('');
  let h='';
- if(SIT==='pull')h=`<span class="k2">Every pull</span>${strip(R.op)}<div class="two"><div style="display:flex;flex-direction:column;gap:8px"><span class="k2">Priority · top to bottom</span>${prio(R.pr)}</div><div style="display:flex;flex-direction:column;gap:10px"><span class="k2">Don't forget</span><div class="rules" style="grid-template-columns:1fr">${RULES[SPEC].slice(0,3).map(ruleHTML).join('')}</div></div></div>`;
- else if(SIT==='packs')h=`<div class="grid3"><div class="card"><span class="k">1 mob</span><span class="v">Priority</span><span class="s">Use the single-mob list.</span></div><div class="card acc"><span class="k">${SPEC==='prot'?'3–4 mobs':'2–3 mobs'}</span><span class="v">${SPEC==='prot'?'Consecrate':'Careful'}</span><span class="s">${SPEC==='prot'?'Gather with your back to a wall, Consecration as they arrive, Holy Shield then Holy Strike.':'Consecration only with spare mana, Hammer of Justice the second mob, kill one at a time.'}</span></div><div class="card"><span class="k">5+ mobs</span><span class="v">Don't</span><span class="s">Only the first 4 take real Consecration damage. More mobs means more damage taken for little gain.</span></div></div><span class="k2">${SPEC==='prot'?'Pack sequence':'When two come'}</span>${strip(R.aoe)}<div class="rules">${RULES[SPEC].map(ruleHTML).join('')}</div>`;
+ if(SIT==='pull')h=`<span class="k2">Every pull</span>${strip(R.op)}<div class="two"><div style="display:flex;flex-direction:column;gap:8px"><span class="k2">Priority · top to bottom</span>${prio(R.pr)}</div><div style="display:flex;flex-direction:column;gap:10px"><span class="k2">Don't forget</span><div class="rules" style="grid-template-columns:1fr">${lvT(RULES[SPEC]).slice(0,3).map(ruleHTML).join('')}</div></div></div>`;
+ else if(SIT==='packs')h=`<div class="grid3"><div class="card"><span class="k">1 mob</span><span class="v">Priority</span><span class="s">Use the single-mob list.</span></div><div class="card acc"><span class="k">${SPEC==='prot'?'3–4 mobs':'2–3 mobs'}</span><span class="v">${SPEC==='prot'?'Consecrate':'Careful'}</span><span class="s">${SPEC==='prot'?'Gather with your back to a wall, Consecration as they arrive, Holy Shield then Holy Strike.':'Consecration only with spare mana, Hammer of Justice the second mob, kill one at a time.'}</span></div><div class="card"><span class="k">5+ mobs</span><span class="v">Don't</span><span class="s">Only the first 4 take real Consecration damage. More mobs means more damage taken for little gain.</span></div></div><span class="k2">${SPEC==='prot'?'Pack sequence':'When two come'}</span>${strip(R.aoe)}<div class="rules">${lvT(RULES[SPEC]).map(ruleHTML).join('')}</div>`;
  else if(SIT==='buffs')h=`<span class="k2">Before you head out</span>${strip(R.pre)}<div class="grid3"><div class="card"><span class="k">Seal</span><span class="v" style="font-size:20px">${esc(M().seal)}</span><span class="s">Refresh every 30 sec.</span></div><div class="card"><span class="k">Aura</span><span class="v" style="font-size:20px">${esc(M().aura)}</span><span class="s">Devotion before 16.</span></div><div class="card"><span class="k">Blessing</span><span class="v" style="font-size:20px">${esc(M().bless)}</span><span class="s">Blessings last an hour, so only rebuff after deaths. They replace the matching camp buff.</span></div></div>`;
- else if(SIT==='rules')h=`<div class="rules">${RULES[SPEC].map(ruleHTML).join('')}</div><div class="note">${M().note}</div>`;
+ else if(SIT==='rules')h=`<div class="rules">${lvT(RULES[SPEC]).map(ruleHTML).join('')}</div><div class="note">${M().note}</div>`;
  else h=`<div class="macros">${MACROS.map(macroHTML).join('')}</div><span style="font-size:13px;color:var(--muted)">The first two come from the Paladin Discord pins. Hold Alt for Swift Judgement, your re-taunt (talent at 25).</span>`;
  $('fight').innerHTML=h;linkify($('fight'));renderSide();
 }
@@ -853,14 +854,14 @@ function renderLevel(){
  $('route').innerHTML=ROUTE.map(r=>`<div class="band${r===ro?' now':''}"><span class="lv">${r[0]}–${r[1]}</span><span><span class="z">${esc(r[2])}</span><span class="d" style="display:block">${esc(r[3])}</span></span><span class="d">${esc(r[4])}</span></div>`).join('');
 }
 let CK=[];try{CK=JSON.parse(ls.get('remix-pal-check','[]'))}catch(_){}
-function renderCheck(){$('check').innerHTML=CHECK.map((c,i)=>`<label class="ck${CK[i]?' done':''}"><input type="checkbox" data-ck="${i}" ${CK[i]?'checked':''}><span><span class="lv">${esc(c[0])}</span><span class="t">${esc(c[1])}</span></span></label>`).join('');$('prog').textContent=CK.filter(Boolean).length+'/'+CHECK.length}
+function renderCheck(){$('check').innerHTML=lvT(CHECK).map((c,i)=>`<label class="ck${CK[i]?' done':''}"><input type="checkbox" data-ck="${i}" ${CK[i]?'checked':''}><span><span class="lv">${esc(c[0])}</span><span class="t">${esc(c[1])}</span></span></label>`).join('');$('prog').textContent=CK.filter(Boolean).length+'/'+CHECK.length}
 
 /* ===== quests & gear ===== */
 function renderQuests(){
  $('qcards').innerHTML=CQ.map(q=>`<div class="card${q[8]?' acc':''}"><div class="qc${q[8]?' best':''}">${img(q[7])}<span><span class="k" style="display:block">Level ${q[0]}${q[1]>q[0]?'+':''}${q[8]?' · do it':''}</span><span class="v" style="font-size:21px;display:block">${esc(q[2])}</span></span></div><span class="s"><b>${esc(q[3])}.</b> ${esc(q[4])}</span><span class="s" style="color:var(--gold)">Reward: ${esc(q[5])}</span></div>`).join('');
  $('qtable').innerHTML=CQ.map(q=>`<tr><td class="lv">${q[0]}${q[1]>q[0]?'–'+q[1]:''}</td><td>${q[6]?`<a href="https://www.wowhead.com/forever/quest=${q[6]}">${esc(q[2])}</a>`:esc(q[2])}</td><td>${esc(q[3])}</td><td>${esc(q[5])}</td></tr>`).join('');
 }
-function renderGear(){const S=STATS[SPEC];
+function renderGear(){const S=lvT(STATS[SPEC]);
  $('ctable').innerHTML=CRAFT[SPEC].map(c=>`<tr style="${c[0]<=LVL?'':'opacity:.55'}"><td class="lv">${c[0]}</td><td><a class="q2" href="https://www.wowhead.com/forever/item=${c[2]}">${esc(c[1])}</a></td><td style="color:var(--muted)">${esc(c[3])}</td><td>${esc(c[4])}</td><td style="color:var(--muted);white-space:nowrap">${esc(c[5])}</td><td style="color:var(--dim);font-size:12.5px">${esc(c[6]||'See Wowhead')}</td></tr>`).join('');
  $('gTitle').textContent=S.title;$('gLede').innerHTML=S.lede;
  $('gchain').innerHTML=S.chain.map((c,i)=>`${i?'<span class="ar">›</span>':''}<span class="chip${i?'':' top'}">${esc(c)}</span>`).join('');
@@ -871,7 +872,7 @@ function renderGear(){const S=STATS[SPEC];
 /* ===== tooltips ===== */
 const tip=$('tip');let tipFor=null;
 function place(el){tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,W=innerWidth,H=innerHeight;let x=r.right+10,y=r.top-4;if(x+w>W-8)x=r.left-w-10;if(x<8){x=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2));y=r.bottom+8;if(y+h>H-8)y=r.top-h-8}y=Math.max(8,Math.min(H-h-8,y));tip.style.left=x+'px';tip.style.top=y+'px'}
-function spellTip(n){const s=SP[n];if(!s)return talTip(n);const R=ROT[SPEC],i=R.pr.findIndex(x=>x[0]===n);
+function spellTip(n){const s=SP[n];if(!s)return talTip(n);const R=lvT(ROT[SPEC]),i=R.pr.findIndex(x=>x[0]===n);
  const role=i>=0?`#${i+1} in your priority: ${R.pr[i][1].replace(/<[^>]+>/g,'')}`:R.op.some(x=>x[0]===n)?'Part of every pull':R.aoe.some(x=>x[0]===n)?'Used on packs':R.pre.some(x=>x[0]===n)?'Before you pull':'';
  return `<div class="tt-ic"><img src="${IC(s[1])}" alt=""><div><div class="tt-n">${esc(n)}</div><div class="tt-r">${esc(s[2])}</div></div></div><div class="tt-d">${esc(s[3])}</div>${role?`<div class="tt-why">${esc(role)}</div>`:''}${avail(n)?'':`<div class="tt-b skip">Not available at level ${LVL} yet</div>`}`}
 const TIPSEL='[data-sp],[data-tal],[data-tw]';
@@ -947,17 +948,17 @@ function renderAsk(){const L=$('askLog');
  if(!SAMPLE&&!CHAT.length){L.innerHTML='<div class="msg a">Ask Claude works when this page is open in Claude. Everything else here works anywhere.</div>';return}
  L.innerHTML=CHAT.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}${m.err?' err':''}">${m.role==='user'?esc(m.content):md(m.content||'…')}</div>`).join('')+(CHAT.length?'':`<div class="msg a">I can see your <b>${esc(M().name)}</b> build at level <b>${LVL}</b>. Ask me anything while you level.</div><div class="sugg">${SUGG.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`);
  linkify(L);L.scrollTop=L.scrollHeight}
-function ctx(){const R=ROT[SPEC],st=s=>s.map((x,i)=>`${i+1}. ${x[0]} (${String(x[1]).replace(/<[^>]+>/g,'')})`).join('\n');const {h,nx}=have();
+function ctx(){const R=lvT(ROT[SPEC]),st=s=>s.map((x,i)=>`${i+1}. ${x[0]} (${String(x[1]).replace(/<[^>]+>/g,'')})`).join('\n');const {h,nx}=have();
  return `BUILD: ${M().name} ${M().split} (${M().role}). LEVEL: ${LVL}. Weapon: ${M().weapon}. Seal: ${M().seal}. Aura: ${M().aura}. Blessing: ${M().bless}.
 ${M().note.replace(/<[^>]+>/g,'')}
-EVERY PULL:\n${st(R.op)}\nPRIORITY:\n${st(R.pr)}\nPACKS:\n${st(R.aoe)}\nRULES:\n${RULES[SPEC].map(r=>'- '+r[0]+': '+r[1].replace(/<[^>]+>/g,'')).join('\n')}
+EVERY PULL:\n${st(R.op)}\nPRIORITY:\n${st(R.pr)}\nPACKS:\n${st(R.aoe)}\nRULES:\n${lvT(RULES[SPEC]).map(r=>'- '+r[0]+': '+r[1].replace(/<[^>]+>/g,'')).join('\n')}
 TALENT ORDER: ${TALS[SPEC].map(t=>`${t[0]}-${t[1]} ${t[2]} ${t[3]}`).join('; ')}. Points so far: ${Object.entries(h).map(([k,v])=>k+' '+v).join(', ')||'none'}. Next: ${nx?nx[1]+' at '+nx[0]:'none'}.
 TRAINER: ${TRAIN.map(t=>t[0]+': '+t[1]).join(' | ')}
 CLASS QUESTS: ${CQ.map(q=>`${q[0]}-${q[1]} ${q[2]} (${q[3]}): ${q[4]} Reward ${q[5]}`).join(' | ')}
 ROUTE: ${ROUTE.map(r=>`${r[0]}-${r[1]} ${r[2]} (${r[3]}; ${r[4]})`).join(' | ')}
 TWINK KIT (Blacksmithing 150): ${CRAFT[SPEC].map(c=>`${c[0]} ${c[1]} (${c[3]}, ${c[4]}; ${c[5]})`).join(' | ')}. Legacy Talented ${TAL}/5: talents come ${TAL} levels earlier.
 WEAPONS: ${WEAP[SPEC].map(w=>`${w[0]}-${w[1]} ${w[2]}: ${w[3]}`).join(' | ')}
-STATS: ${STATS[SPEC].chain.join(' > ')}. ${STATS[SPEC].rules.join(' ').replace(/<[^>]+>/g,'')}
+STATS: ${lvT(STATS[SPEC]).chain.join(' > ')}. ${lvT(STATS[SPEC]).rules.join(' ').replace(/<[^>]+>/g,'')}
 OTHER PAGE TEXT:\n${document.querySelector('.view[data-v="gear"]').innerText.replace(/\n{2,}/g,'\n')}`}
 const SYS=()=>`You are Claude, built into a WoW Forever (Classic-era rules with Forever changes: Seal of Fury, Holy Strike, baseline Consecration capped at 4 full-damage targets, Templar's Bulwark, Shieldsworn) Undead Paladin levelling guide. The player reads you on a second screen while levelling. Answer from the guide data first; use general Classic knowledge only where the guide is silent, and say when something isn't confirmed for Forever. Never invent numbers, quest steps or item names. Be short: 2–6 lines or a few bullets, plain words, spell names exactly as in game, **bold** for key spells. If they should look at a part of the guide, call open_section. To change level, call set_level. To switch build, call set_build. Today is ${new Date().toDateString()}.\n\nTWINK DATA: ${twCtx()}\n\nGUIDE DATA\n${ctx()}`;
 const TOOLS=[

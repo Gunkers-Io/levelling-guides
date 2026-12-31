@@ -58,7 +58,7 @@ RUN=[
 # class notes: [from, to, text]. {S} etc. are filled in by the page
 NOTE={
 'druid':[[10,11,'Do the Bear Form quest, starting in Thunder Bluff.'],[18,20,'Aquatic Form quests can start now. The route finishes them around 24 to 26.'],[20,22,'Do the Cat Form quest first. It starts in Thunder Bluff.'],[30,31,'Train Travel Form before you leave for the Kraul.'],[40,42,'Riding, dual spec and Dire Bear Form.'],[54,56,"Pick up A Better Ingredient in Un'Goro. It ends in the Sunken Temple."]],
-'paladin':[[8,12,'Paladin quests at Bandarion Keep.'],[12,13,'Redemption quest.'],[16,18,'Learn Two-Handed Axes in Orgrimmar while you are there for Ragefire.'],[40,42,'Free Warhorse quest, and dual spec.'],[50,56,'Pick up The Reliquary of Tyr at Bandarion Keep.']],
+'paladin':[[8,12,'Paladin quests at Bandarion Keep.'],[12,13,'Redemption quest. While you are in the Undercity, learn Two-Handed Swords from Archibald.'],[16,18,'Learn Two-Handed Axes in Orgrimmar while you are there for Ragefire.'],[40,42,'Free Warhorse quest, and dual spec.'],[50,56,'Pick up The Reliquary of Tyr at Bandarion Keep.']],
 'priest':[[10,12,"Hex of Weakness from Ur'kyo in Orgrimmar."],[16,18,'Learn Staves on the way to Ragefire, so you can use your Spellblasting staff.'],[20,22,'Pick up Shadowguard and Devouring Plague in Orgrimmar.'],[35,37,'Shadowform, with Talented 5/5.'],[40,42,'Riding and mount.'],[50,54,'Cenarion Aid. The route does it in Azshara.']]}
 # places where the route sends this class to a trainer (level band start, name)
 TRAIN={
